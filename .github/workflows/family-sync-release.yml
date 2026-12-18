@@ -1,0 +1,152 @@
+name: Upstream Sync & Family Release
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      sync_upstream:
+        description: 'Fetch and merge upstream WhiteBr1ck/agy-powertools before releasing'
+        type: boolean
+        default: true
+      force_republish:
+        description: 'Overwrite existing release assets if tag already exists'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: family-sync-release
+  cancel-in-progress: false
+
+jobs:
+  sync-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Sync upstream (merge without overwriting fork customizations)
+        id: sync
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.sync_upstream)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/WhiteBr1ck/agy-powertools.git 2>/dev/null || true
+          git fetch upstream main --tags
+
+          UPSTREAM_SHA=$(git rev-parse upstream/main)
+          if git merge-base --is-ancestor "$UPSTREAM_SHA" HEAD; then
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            echo "Already up to date with upstream/main ($UPSTREAM_SHA)"
+            exit 0
+          fi
+
+          if git merge --no-edit upstream/main; then
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+            echo "upstream_sha=$UPSTREAM_SHA" >> "$GITHUB_OUTPUT"
+            echo "Merged upstream/main cleanly"
+          else
+            CONFLICTS=$(git diff --name-only --diff-filter=U || true)
+            git merge --abort || true
+            echo "merged=conflict" >> "$GITHUB_OUTPUT"
+            TITLE="Upstream sync conflict (${UPSTREAM_SHA:0:8})"
+            EXISTING=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number' || true)
+            if [ -z "$EXISTING" ]; then
+              BODY=$(printf "Automatic merge from \`WhiteBr1ck/agy-powertools\` (\`%s\`) hit conflicts and was aborted safely so fork customizations were not overwritten.\n\nConflicting files:\n\`\`\`\n%s\n\`\`\`\n\nResolve locally with \`git fetch upstream && git merge upstream/main\`, run \`npm test\`, and push to \`main\`." "$UPSTREAM_SHA" "$CONFLICTS")
+              gh issue create --title "$TITLE" --body "$BODY" || true
+            fi
+            exit 0
+          fi
+
+      - name: Read package version
+        id: meta
+        if: steps.sync.outputs.merged != 'conflict'
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Check if release already exists
+        id: relcheck
+        if: steps.sync.outputs.merged != 'conflict'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies and run tests
+        if: steps.sync.outputs.merged != 'conflict' && (steps.sync.outputs.merged == 'true' || steps.relcheck.outputs.exists == 'false' || (github.event_name == 'workflow_dispatch' && inputs.force_republish))
+        run: |
+          npm ci
+          npm test
+
+      - name: Push merged main to fork
+        id: push
+        if: steps.sync.outputs.merged == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! git push origin main; then
+            echo "push_failed=true" >> "$GITHUB_OUTPUT"
+            TITLE="Upstream sync requires manual push (${{ steps.meta.outputs.tag }})"
+            EXISTING=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number' || true)
+            if [ -z "$EXISTING" ]; then
+              gh issue create --title "$TITLE" --body "Upstream merged cleanly and tests passed, but GitHub Actions could not push (usually because upstream modified a workflow file). Run \`git fetch upstream && git merge upstream/main && git push origin main\` locally." || true
+            fi
+            exit 0
+          fi
+          echo "push_failed=false" >> "$GITHUB_OUTPUT"
+
+      - name: Build release artifacts
+        if: steps.sync.outputs.merged != 'conflict' && steps.push.outputs.push_failed != 'true' && (steps.relcheck.outputs.exists == 'false' || (github.event_name == 'workflow_dispatch' && inputs.force_republish))
+        run: |
+          node scripts/build-release.mjs dist
+          ls -lh dist
+
+      - name: Publish GitHub Release for in-app one-click update
+        if: steps.sync.outputs.merged != 'conflict' && steps.push.outputs.push_failed != 'true' && (steps.relcheck.outputs.exists == 'false' || (github.event_name == 'workflow_dispatch' && inputs.force_republish))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          NOTES="Family Sync fork build based on upstream Agy Powertools ${TAG}.\n\nIncludes:\n- Per-device family member quota breakdown & stacked progress bars\n- Overview local vs estimated global quota comparison\n- Cross-cycle 100% baseline carryover & P80 concurrent-robust envelope\n- Windows WinFsp / rclone in-place overwrite fix (prevents 0-byte remote snapshots)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "dist/agy-powertools-v${VERSION}.bundle.gz" \
+              "dist/agy-powertools-v${VERSION}.bundle.gz.sha256" \
+              "dist/agy-powertools-v${VERSION}.zip" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              "dist/agy-powertools-v${VERSION}.bundle.gz" \
+              "dist/agy-powertools-v${VERSION}.bundle.gz.sha256" \
+              "dist/agy-powertools-v${VERSION}.zip" \
+              --target main \
+              --title "${TAG} (Family Sync)" \
+              --notes "$(printf '%b' "$NOTES")"
+          fi
