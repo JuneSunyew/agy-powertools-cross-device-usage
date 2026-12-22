@@ -35,19 +35,19 @@ test('progress counts leaf tasks without counting headings twice',()=>{
  assert.deepEqual(parseChecklist('No plan recorded'),[]);
 });
 test('official price parsing selects standard rates and applies dated prices without pricing unknown models',()=>{
- const rates=parseOfficialPricing('## Gemini 4 Argon {% id="gemini-4-argon" %}\n{% tab title="Standard" %}\n* Input price\n* Not available\n* $2.00 through November 30, 2026.\n$4.00 starting December 1, 2026.\n---\n* Output price (including thinking tokens)\n* Not available\n* $10.00\n$20.00 starting December 1, 2026.\n---\n* Context caching price\n* Not available\n* $0.10\n$0.20 starting December 1, 2026.\n---\n{% /tab %}\n{% tab title="Batch" %}\n* Input price\n* $1.00');
+ const rates=parseOfficialPricing('## Gemini 4 Argon {% id="gemini-argon" %}\n{% tab title="Standard" %}\n* Input price\n* Not available\n* $2.00 through November 30, 2026.\n$4.00 starting December 1, 2026.\n---\n* Output price (including thinking tokens)\n* Not available\n* $10.00\n$20.00 starting December 1, 2026.\n---\n* Context caching price\n* Not available\n* $0.10\n$0.20 starting December 1, 2026.\n---\n{% /tab %}\n{% tab title="Batch" %}\n* Input price\n* $1.00');
  assert.equal(rates.length,1);const request={model:'Gemini 4 Argon (High)',inputTokens:1e6,cacheReadTokens:1e6,outputTokens:1e6,timestampMs:Date.parse('2026-11-11')};
  assert.equal(estimateCost(request,rates),12.1);assert.equal(estimateCost({...request,timestampMs:Date.parse('2026-12-02')},rates),24.2);
  assert.equal(estimateCost({...request,model:'unpriced-model'},rates),null);
  const dir=mkdtempSync(join(tmpdir(),'agy-price-'));try{
-  const store=createPricingStore(dir),neon=store.get().rates.find(r=>r.model==='gemini-4-neon');
+  const store=createPricingStore(dir),neon=store.get().rates.find(r=>r.model==='gemini-neon');
   assert.deepEqual({input:neon.input,output:neon.output,cache:neon.cache},{input:3,output:15,cache:.15});
   assert.equal(estimateCost({model:'Gemini 4 Neon (XHigh)',inputTokens:1e6,cacheReadTokens:1e6,outputTokens:1e6,timestampMs:Date.parse('2026-11-19')},store.get().rates),18.15);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 test('quota estimates require quota consumption and local priced requests in the same reset window',()=>{
  const dir=mkdtempSync(join(tmpdir(),'agy-quota-'));try{
- const tracker=createQuotaTracker(dir),rates=[{model:'gemini-4-argon',input:2,cache:.1,output:10}];
+ const tracker=createQuotaTracker(dir),rates=[{model:'gemini-argon',input:2,cache:.1,output:10}];
  const groups=fraction=>[{buckets:[{bucketId:'gemini-5h',remainingFraction:fraction,resetTimeMs:100000}]}];
  assert.equal(tracker.observe(groups(1),[],rates,1000).estimates[0].estimateUsd,null);
  const requests=[2000,3000,4000].map(timestampMs=>({model:'Gemini 4 Argon',timestampMs,inputTokens:10000,cacheReadTokens:0,outputTokens:0}));
@@ -63,7 +63,7 @@ test('quota estimates require quota consumption and local priced requests in the
 
 test('quota tracker computes full-cycle 100% quota from resetTimeMs minus window duration without prior samples',()=>{
  const dir=mkdtempSync(join(tmpdir(),'agy-quota-cycle-'));try{
- const tracker=createQuotaTracker(dir),rates=[{model:'gemini-4-carbon',input:2,cache:.1,output:10}];
+ const tracker=createQuotaTracker(dir),rates=[{model:'gemini-carbon',input:2,cache:.1,output:10}];
  const resetTimeMs=Date.parse('2026-11-18T22:30:00Z');
  const startMs=resetTimeMs-5*3600*1000;
  const requests=[
@@ -142,7 +142,7 @@ test('pricingMode standard uses official post-promo list prices while promo resp
   const dir=mkdtempSync(join(tmpdir(),'agy-pricing-mode-'));
   try{
     const rates=createPricingStore(dir).get().rates;
-    const carbon=rates.find(r=>r.model==='gemini-4-carbon');
+    const carbon=rates.find(r=>r.model==='gemini-carbon');
     assert.deepEqual(resolveRate(carbon,{pricingMode:'standard',date:'2026-11-24'}).active,{input:4,cache:0.2,output:20});
     assert.equal(resolveRate(carbon,{pricingMode:'standard',date:'2026-11-24'}).promoActive,true);
     assert.equal(resolveRate(carbon,{pricingMode:'promo',date:'2026-11-24'}).active.input,2);
@@ -357,7 +357,7 @@ test('quota estimates retain measured progress through missing requests and toke
   const dir = mkdtempSync(join(tmpdir(), 'agy-quota-regression-'));
   try {
     const tracker = createQuotaTracker(dir);
-    const rates = [{ model: 'gemini-4-carbon', input: 2, cache: 0, output: 10 }];
+    const rates = [{ model: 'gemini-carbon', input: 2, cache: 0, output: 10 }];
     const rows = [1, 2, 3].map(timestampMs => ({ timestampMs, model: 'Gemini 4 Carbon', inputTokens: 10000, cacheReadTokens: 0, outputTokens: 0 }));
     const observe = (fraction, requests, now) => tracker.observe([{ buckets: [{ bucketId: 'gemini-5h', resetTimeMs: 100000, remainingFraction: fraction }] }], requests, rates, now).estimates[0];
     const baseline = observe(.95, rows, 10);
@@ -1016,10 +1016,10 @@ test('CHECKPOINT (step_type=23) compaction classification, enum resolution, fork
     assert.equal(parsedDb.checkpointRequests[0].modelName, 'Gemini 3.5 Flash (High)');
     assert.equal(parsedDb.checkpointRequests[0].requestId, 'title-cp-resp-id');
     assert.equal(parsedDb.checkpointRequests[1].isCompaction, true);
-    assert.equal(parsedDb.checkpointRequests[1].modelName, 'Gemini 4 Hydrogen (High)');
+    assert.equal(parsedDb.checkpointRequests[1].modelName, 'Gemini Hydrogen (High)');
     assert.equal(parsedDb.checkpointRequests[1].durationMs, 120000);
     assert.equal(parsedDb.checkpointRequests[2].isCompaction, true);
-    assert.equal(parsedDb.checkpointRequests[2].modelName, 'Gemini 4 Argon (High)');
+    assert.equal(parsedDb.checkpointRequests[2].modelName, 'Gemini Argon (High)');
     assert.equal(parsedDb.checkpointRequests[3].modelName, 'Gemini 4 Neon (High)', 'modelEnum=0 resolves from immediately preceding gen, not generations.at(-1)');
     assert.equal(parsedDb.checkpointRequests[4].modelName, 'Claude Opus 5.5 (High)');
     assert.equal(parsedDb.checkpointRequests[5].modelName, 'Gemini 4 Carbon (High)', 'unknown enum resolves from immediately preceding gen');
@@ -1051,7 +1051,7 @@ test('CHECKPOINT (step_type=23) compaction classification, enum resolution, fork
     // Overview summarizeRequests includes compaction tokens & cost, while protecting avgTps / peakTps
     const pricedReqs = dash.requests.map(r => ({ ...r, costUsd: estimateCost(r, pricing.rates, { pricingMode: 'standard' }) }));
     const summary = summarizeRequests(pricedReqs, { start: (sec - 10) * 1000, end: (sec + 600) * 1000 });
-    const neonStats = summary.models.find(m => m.id === 'gemini-4-neon');
+    const neonStats = summary.models.find(m => m.id === 'gemini-neon');
     assert.equal(neonStats.requests, 2, 'Neon includes both regular generation and zero-enum compaction');
     assert.equal(neonStats.inputTokens, 5000 + 4000);
     assert.equal(neonStats.cacheReadTokens, 50000 + 400000);
@@ -1059,7 +1059,7 @@ test('CHECKPOINT (step_type=23) compaction classification, enum resolution, fork
     // Slow 120s compaction (41.7 tok/s) must NOT drag down Neon's 100 tok/s decode avgTps or peakTps
     assert.equal(neonStats.avgTps, 100);
     assert.equal(neonStats.peakTps, 100);
-    const hydrogenStats = summary.models.find(m => m.id === 'gemini-4-hydrogen');
+    const hydrogenStats = summary.models.find(m => m.id === 'gemini-hydrogen');
     assert.equal(hydrogenStats.requests, 1);
     assert.equal(hydrogenStats.avgTps, null, 'compaction-only model has null decode avgTps');
     assert.equal(hydrogenStats.peakTps, null, 'compaction-only model has null decode peakTps');

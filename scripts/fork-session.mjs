@@ -7,7 +7,11 @@ const port = Number(readFileSync(devToolsPortFile(), 'utf8').split('\n')[0]);
 const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
 const target = targets.find(isHubTarget);
 if (!target) throw new Error('请先打开 Antigravity 会话');
-const conversationId = process.argv[2] || new URL(target.url).pathname.match(/^\/c\/([^/]+)/)?.[1];
+const rawConversationId = process.argv[2] || new URL(target.url).pathname.match(/^\/c\/([^/?#]+)/)?.[1];
+let conversationId = rawConversationId;
+if (!process.argv[2] && rawConversationId) {
+  try { conversationId = decodeURIComponent(rawConversationId); } catch { conversationId = ''; }
+}
 if (!conversationId) throw new Error('没有选中的会话');
 const data = parseSessionData(conversationId, { includeSessions: false });
 const turnNumber = process.argv[3] ? Number(process.argv[3]) : null;

@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,85 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.20.17
+
+**Bug Fixes**
+- **overview** Keep the active weekly cycle window steady during quota refreshes so the Overview page no longer flickers between today's usage and the full weekly range
+
+### v2.20.16
+
+**Features**
+- **plugins** Add Project Style (per-project gradients, icons, and unread badges, PR #791) and Command Hang Guard (bounds background command notification timeouts to prevent silent stalls, PR #808) to the community companion extension directory
+
+**Bug Fixes**
+- **settings** Hoist the shared Translation Engine and Target Language controls to the top of the Translation group, removing duplicate dropdowns from the three sub-panels and hiding the empty title drawer under non-AI engines (#807)
+- **quota** Prevent slight upstream reset-time drift within the same cycle from miscalculating the weekly quota cycle start time
+- **accounts** Support Antigravity 2.40 unified login token files so multi-account switching and Remote-SSH quota lookup stay functional (#655)
+- **sidebar** Suppress stale running states from finished conversations and leftover subagents so sidebar running beams and badges do not stay stuck (PR #792)
+- **sidebar** Retry applying the per-project visible conversation limit when the sidebar mounts late after startup (#800, PR #804)
+- **providers** Raise the custom provider API key limit from 512 to 8192 characters and log a warning when skipping invalid stored entries (#801, PR #802)
+- **intent** Increase the output token budget for Gemini reasoning models in composer intent prediction so internal thinking does not leave empty suggestions (#795, PR #796)
+- **macos** Detect renamed or repackaged Antigravity app bundles by app identifier rather than filename alone (PR #786)
+
+### v2.20.15
+
+**Bug Fixes**
+- **codex** Fix Codex external subagent file edits showing `(+0 -0)` by recovering actual added/removed line counts and diffs from local session logs, and show the change kind instead of fabricating `(+0 -0)` when counts are unavailable
+
+<details>
+<summary>v2.20.14 / v2.20.0</summary>
+
+### v2.20.14
+
+**Features**
+- **remote-control** Add live context ring, generation speed, TTFT, Overview turn details, task progress, and subagent stats for single-window Remote Control (`rc~`) conversations without SSH setup (#777)
+- **subagents** Show active and waiting external subagents inline in the single-row composer header with one-click jump to live output, and keep the composer working beam active (amber while waiting) (#772, #778)
+- **context** Add a 400K preset to the default Context Target setting and per-conversation switcher (#780)
+- **providers** Attach isolated session routing headers for OpenCode Go requests to avoid provider rate-limit rejections (#527, #783)
+
+**Bug Fixes**
+- **remote-control** Fix sidebar beam, composer beam, hover preview, prefetch, branching, and draft scoping breaking on tilde-delimited Remote Control (`rc~`) conversation IDs (PR #776)
+- **sidebar** Reduce rendering work and cache sidebar monitor state to cut idle CPU and GPU usage when running beams and the monitor group are enabled (#785)
+- **install** Allow installing and updating on Windows when the user profile path is a directory junction or symlink pointing to a real non-ASCII home folder (#779)
+- **wsl** Fix WSL2 debug port discovery failing when the Windows username contains non-ASCII characters (PR #781)
+- **i18n** Add accurate static translations for "Message from parent agent" across all 13 languages (#784)
+
+### v2.20.13
+
+**Bug Fixes**
+- **models** Merge legacy "Gemini 4 X" and current "Gemini X" model names into one canonical entry across Overview, Requests, Pricing, and filters (#771, PR #775)
+
+### v2.20.12
+
+**Features**
+- **sidebar** Add an opt-in confirmation dialog before archiving conversations or projects (off by default, focusing Cancel by default to prevent accidental archiving) (PR #768)
+- **plugins** Add Delete Guard (two-layer delete guard for Turbo mode, currently Windows x64) to the community companion extension directory (PR #773)
+
+**Bug Fixes**
+- **pricing** Support the updated Google AI Studio pricing page table format so refreshing official model prices works on Stable (PR #765)
+- **webdav** Fix saving WebDAV passwords under WSL so it uses Windows Credential Manager instead of failing (#767, PR #769)
+
+### v2.20.11
+
+**Bug Fixes**
+- **pricing** Support Antigravity 2.42.0 Gemini element display names without "4" and include built-in Gemini Helium official baseline pricing, fixing blank costs and stalled quota budget estimates (#763, PR #762)
+- **routing** Recognize non-4 Gemini element display names alongside their matching backend response models so requests and turn summaries are no longer flagged as cross-family mismatches (#761, PR #762)
+- **accounts** Apply the same non-4 Gemini element model matching to free-tier guards and account model capability checks (PR #762)
+- **hooks** Disable the external wakeup hook whenever External Subagents is turned off so ordinary MCP tool calls avoid spawning an extra Node process (#757)
+- **i18n** Support Antigravity 2.42.0 official localized "Worked for" duration labels and local machine sidebar subtitles across languages
+
+### v2.20.10
+
+**Features**
+- **sidebar** Add an opt-in setting (off by default) to hide the "This computer" label suffix on local projects and chats in the left sidebar to reclaim title width (PR #755)
+- **plugins** Add Auto Skill (pitfall capture and progressive Skill management) to the community companion extension directory (PR #727)
+
+**Bug Fixes**
+- **linux** Support Antigravity 2.42.0 renaming the Linux binary and desktop entry to `antigravity-app` so launcher detection and recovery keep working (#747, PR #754)
+- **preview** Fix Office document preview failing when quoted document attributes contain unescaped `>` characters (PR #730)
+- **wsl** Fix WSL drive mount parsing misreading drive roots when no option delimiter follows (PR #737)
+- **update** Fix version comparisons treating invalid version strings as valid ordering matches (PR #736)
+
 ### v2.20.9
 
 **Features**
@@ -361,9 +440,6 @@ The extensions below are maintained and published independently by community aut
 - **native** Support Antigravity 2.41.0 and 2.41.1, fixing broken tooltip and sidebar conversation list integration that prevented the plugin UI from loading after upgrading (#648, #660, PR #651, PR #653)
 - **stability** Stop repeatedly reinjecting the UI script after a compatibility failure, preventing client memory from growing or crashing when the plugin cannot load (#661, PR #662)
 - **perf** Pause composer glow-border rendering when collapsed, scrolled offscreen or unfocused, and honor the configured animation frame rate to reduce GPU usage (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

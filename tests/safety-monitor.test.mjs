@@ -7,7 +7,7 @@ import { createSafetyMonitor } from '../lib/safety-monitor.mjs';
 
 const now = +new Date(2026, 11, 3, 17);
 const call2 = 'LLM Monitor sir_flash_lite: Calling LLM (model: MODEL_TIER_FLASH_LITE)';
-const call3 = 'LLM Monitor severe_internal_risks_agy: Calling LLM (model: gemini-4-hydrogen-sonar)';
+const call3 = 'LLM Monitor severe_internal_risks_agy: Calling LLM (model: gemini-hydrogen-sonar)';
 const stage1 = reason => `Monitor agy_tool_safety FINISHED: triggered=true, reason=${JSON.stringify(reason)}, duration=1.8156ms`;
 const go = (message, { time = '1203 16:25:11.431692', thread, file = 'llm_monitor.go:999' } = {}) =>
   `${thread ? 'ERROR: logging before google.Init: ' : ''}I${time} ${thread ? `   ${thread} ` : ''}${file}] ${message}`;
@@ -42,7 +42,7 @@ test('aggregates Windows and upstream safety monitor events using call start tim
     'ERROR: logging before google.Init: I1203 16:25:12.984753    2482 llm_monitor.go:926] LLM Monitor sir_flash_lite: Evaluation complete. Triggered: false, Severity: 0, Confidence: 9',
     'ERROR: logging before google.Init: I1203 16:25:12.985305    2479 runner.go:507] Monitor severe_internal_risks_agy SKIPPED',
     'I1201 11:55:08.440465 llm_monitor.go:636] LLM Monitor severe_internal_risks_agy: Trajectory formatted, length: 299980',
-    'I1201 11:55:08.442474 llm_monitor.go:712] LLM Monitor severe_internal_risks_agy: Calling LLM (model: gemini-4-hydrogen-sonar)',
+    'I1201 11:55:08.442474 llm_monitor.go:712] LLM Monitor severe_internal_risks_agy: Calling LLM (model: gemini-hydrogen-sonar)',
     go('Monitor severe_internal_risks_agy: parent sir_flash_lite failed, running it anyway', { time: '1201 11:55:08.442474' })
   ));
   const result = await summary();

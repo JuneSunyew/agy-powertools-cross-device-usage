@@ -356,12 +356,13 @@ test('backup, add and remove failures keep recoverable SSH accounts and retry th
   assert.equal((await restart.pickAutoSwitch('dev')).candidate.id, first.activeId);
 
   // Verify canAutoSwitch deferral receives credentialScopes and prevents auto-switch when busy
+  server.credentialScopes = ['a', 'b', 'c', 'd'].map(c => c.repeat(64));
   let seenScopes = null;
   const deferredPick = await restart.pickAutoSwitch('dev', '', {
     canAutoSwitch: async scopes => { seenScopes = scopes; return false; }
   });
   assert.equal(deferredPick.autoSwitchDeferred, true);
-  assert.deepEqual(seenScopes, ['a'.repeat(64)]);
+  assert.deepEqual(seenScopes, server.credentialScopes);
   const deferredSwitch = await restart.switchAccount('dev', first.activeId, {
     auto: true,
     canAutoSwitch: async () => false
@@ -436,8 +437,9 @@ test('native host isolates SSH quota samples and defers auto-switch when another
   const sshCalls = [];
   const clientsByEndpoint = new Map();
   const now = Date.now();
-  const serverScopes = ['a'.repeat(64)];
-  let aliasScopes = serverScopes;
+  const serverScopes = ['a', 'b', 'c', 'd'].map(c => c.repeat(64));
+  // Different token slots, shared credential-user-scope only.
+  let aliasScopes = ['e', 'f', '0', 'd'].map(c => c.repeat(64));
   let aliasBusy = true;
   let stop;
   try {
@@ -578,7 +580,7 @@ test('native host isolates SSH quota samples and defers auto-switch when another
 
     const autoSwitch = { method: 'accounts.switch', accountId: 'ssh-a', auto: true };
     assert.equal((await rpc(sshClient, 8, autoSwitch)).autoSwitchDeferred, true);
-    aliasScopes = ['b'.repeat(64)];
+    aliasScopes = ['e'.repeat(64), 'f'.repeat(64)];
     assert.equal((await rpc(sshClient, 9, autoSwitch)).sshReconnectRequired, true);
     aliasScopes = serverScopes;
     aliasBusy = false;

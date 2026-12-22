@@ -113,6 +113,60 @@
       },
       "legacyCompatible": false,
       "recommendedNaming": "agy-powertools-mods-*"
+    },
+    {
+      "id": "agy-powertools-mods-delete-guard",
+      "name": "agy-powertools-mods-delete-guard",
+      "author": "k08255-lxm",
+      "repoUrl": "https://github.com/k08255-lxm/agy-powertools-mods-delete-guard",
+      "releasesUrl": "https://github.com/k08255-lxm/agy-powertools-mods-delete-guard/releases",
+      "category": "extension",
+      "summary": {
+        "zh-CN": "Turbo 模式双层防误删插件：本地零延迟硬熔断高危递归删除，并将其他删除命令交由 Codex 审查模型把关（拒绝转人工确认或无人值守直拒，不覆盖原生 ask/deny）。",
+        "en": "Two-layer delete guard for Turbo mode: local zero-token fuse for destructive recursive deletes plus Codex model review for all other delete commands (attended force_ask or unattended deny, preserving native ask/deny rules)."
+      },
+      "riskNote": {
+        "zh-CN": "社区独立维护（当前仅支持 Windows x64）。注册仅匹配命令类工具的 PreToolUse Hook 与 127.0.0.1 令牌鉴权侧栏 Sidecar；仅读写自身 plugin_data 目录。Release 附件由公开 GitHub Actions 直接从 gravity-guardian v0.6.12 官方包拉取校验并附带 SLSA Attestation（gh attestation verify 可验真）；触发删除审查时只读会话 transcript.jsonl 并经本机 ~/.codex 发起审查；仅在用户手动点击检查更新/安装时访问 api.github.com 与本仓库 releases/download/，强制校验 SHA256SUMS.txt 与 API digest，不执行远程脚本，不静默更新，不修改 app.asar、Powertools 或系统钥匙串。",
+        "en": "Community-maintained companion mod (currently Windows x64 only). Registers a command-only PreToolUse hook and token-authenticated 127.0.0.1 Sidecar UI; writes only to its own plugin_data directory. Release assets are built publicly by GitHub Actions directly from official gravity-guardian v0.6.12 with SLSA provenance attestations (verifiable via gh attestation verify). Reads session transcript.jsonl read-only during delete reviews using existing ~/.codex login; contacts api.github.com and this repo's releases/download/ only on manual update check/install with SHA256SUMS.txt + API digest verification, zero silent updates, zero remote script execution, and no edits to app.asar, Powertools, or OS keyrings."
+      },
+      "legacyCompatible": false,
+      "recommendedNaming": "agy-powertools-mods-*"
+    },
+    {
+      "id": "agy-powertools-mods-project-style",
+      "name": "agy-powertools-mods-project-style",
+      "author": "nhattuan612",
+      "repoUrl": "https://github.com/nhattuan612/agy-powertools-mods-project-style",
+      "releasesUrl": "https://github.com/nhattuan612/agy-powertools-mods-project-style/releases",
+      "category": "extension",
+      "summary": {
+        "zh-CN": "按项目与单会话自定义柔和渐变色及 Emoji/PNG 图标，内置可定制未读完成徽标、当前会话高亮与一键隐藏 Remote Control 远程项目（支持 13 种语言）。",
+        "en": "Per-project & per-conversation soft gradient colors and emoji/PNG icons, customizable animated completion (unread) badges, active conversation highlight, and one-toggle Local Only (hide Remote Control) mode across 13 languages."
+      },
+      "riskNote": {
+        "zh-CN": "社区独立维护。注册仅监听 127.0.0.1 的令牌鉴权 Sidecar，通过本地 CDP 注入纯 DOM API UI（零 innerHTML/eval）；只读读取 Powertools settings.json 的 language 字段；私有样式与图标仅存于自身 plugin_data 目录（SVG 拦截脚本与事件属性，单图上限 512 KB）；零外网请求，不修改 app.asar、Powertools 文件或系统钥匙串。",
+        "en": "Community-maintained companion mod. Registers a 127.0.0.1 token-authenticated Sidecar and injects pure DOM UI via local CDP (zero innerHTML/eval). Reads only the language field of Powertools settings.json read-only; writes styles and icons strictly inside its own plugin_data directory (512 KB cap, XSS-filtered SVGs). Zero outbound network requests; never modifies app.asar, Powertools files, or OS keyrings."
+      },
+      "legacyCompatible": false,
+      "recommendedNaming": "agy-powertools-mods-*"
+    },
+    {
+      "id": "agy-powertools-mods-command-guard",
+      "name": "agy-powertools-mods-command-guard",
+      "author": "CudtMFrag",
+      "repoUrl": "https://github.com/CudtMFrag/agy-powertools-mods-command-guard",
+      "releasesUrl": "https://github.com/CudtMFrag/agy-powertools-mods-command-guard/releases",
+      "category": "extension",
+      "summary": {
+        "zh-CN": "零依赖 run_command 防伪睡死守卫：通过 PreToolUse Hook 自动兜底并钳制 NotificationTimeoutSeconds（默认 60s / 构建 120s / 上限 120s），避免后台命令长时间静默卡死。",
+        "en": "Zero-dependency run_command hang guard: PreToolUse hook that injects and bounds NotificationTimeoutSeconds (60s default, 120s for builds, 120s cap) to prevent silent background stalls."
+      },
+      "riskNote": {
+        "zh-CN": "社区独立维护。仅注册匹配 run_command 的 PreToolUse Hook（只改写 NotificationTimeoutSeconds 参数，不阻断命令、异常 fail-open）；仅只读自身 plugin_data/config.json，零网络访问，不读取会话日志或凭据，不修改 app.asar 或 Powertools 本体。",
+        "en": "Community-maintained companion mod. Registers a single PreToolUse hook matching run_command (overwrites NotificationTimeoutSeconds only, never blocks commands, fail-open on errors). Reads only its own plugin_data/config.json; zero network requests, no transcript/credential access, never touches app.asar or Powertools."
+      },
+      "legacyCompatible": false,
+      "recommendedNaming": "agy-powertools-mods-*"
     }
   ]
 }

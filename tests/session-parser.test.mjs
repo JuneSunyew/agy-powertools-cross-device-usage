@@ -39,10 +39,10 @@ const epoch = 1767225600;
 const time = seconds => field(1, uint(1, epoch + seconds));
 const end = seconds => field(8, uint(1, epoch + seconds));
 const neon = 'Gemini 4 Neon (High)';
-const hydrogen = 'Gemini 4 Hydrogen (High)';
+const hydrogen = 'Gemini Hydrogen (High)';
 const rates = [
-  { model: 'gemini-4-hydrogen', input: 1, cache: 0.1, output: 2, until: '2099-01-01', next: { input: 2, cache: 0.2, output: 4 } },
-  { model: 'gemini-4-neon', input: 3, cache: 0.3, output: 6 }
+  { model: 'gemini-hydrogen', input: 1, cache: 0.1, output: 2, until: '2099-01-01', next: { input: 2, cache: 0.2, output: 4 } },
+  { model: 'gemini-neon', input: 3, cache: 0.3, output: 6 }
 ];
 const closeTo = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
 

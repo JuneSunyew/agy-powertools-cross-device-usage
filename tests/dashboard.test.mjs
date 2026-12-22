@@ -88,7 +88,7 @@ test('paired distribution groups share model order and preserve unknown expenses
   assert.equal(entries[5].cost,.6);assert.equal(distributionModels([{id:'unknown',tokens:10,cost:null}])[0].cost,null);
 });
 test('model effort variants aggregate with catalog entries and preserve unpriced costs',()=>{
- assert.deepEqual(modelIdentity('Gemini 4 Hydrogen (XHigh)'),{id:'gemini-4-hydrogen',effort:'xhigh'});
+ assert.deepEqual(modelIdentity('Gemini 4 Hydrogen (XHigh)'),{id:'gemini-hydrogen',effort:'xhigh'});
  assert.deepEqual(modelIdentity('claude-opus-5-5-high'),{id:'claude-opus-5-5',effort:'high'});
  assert.deepEqual(modelIdentity('Orchestrator (Neon)'),{id:'gemini-pro-orchestrator-neon',effort:''});
  assert.deepEqual(modelIdentity('Orchestrator (Carbon)'),{id:'gemini-pro-orchestrator',effort:''});
@@ -99,12 +99,12 @@ test('model effort variants aggregate with catalog entries and preserve unpriced
  assert.deepEqual(modelIdentity('Claude Opus 5.5 (Orchestrator)'),{id:'claude-opus-5-5',effort:''});
  const summary=summarizeRequests([
  {model:'Gemini 4 Hydrogen (High)',timestampMs:1000,inputTokens:100,cacheReadTokens:20,outputTokens:100,durationMs:1000,tps:100,costUsd:.2,status:'success'},
- {model:'gemini-4-hydrogen-low',timestampMs:2000,inputTokens:100,outputTokens:300,durationMs:6000,tps:50,costUsd:.3,status:'success'},
+ {model:'gemini-hydrogen-low',timestampMs:2000,inputTokens:100,outputTokens:300,durationMs:6000,tps:50,costUsd:.3,status:'success'},
  {model:'unknown',timestampMs:3000,inputTokens:1,status:'error',costUsd:null},
  {model:'excluded',timestampMs:4000,inputTokens:9999,costUsd:10},
- ],{start:1000,end:4000},[{modelId:'gemini-4-hydrogen-medium'},{modelId:'zero-usage'}]);
+ ],{start:1000,end:4000},[{modelId:'gemini-hydrogen-medium'},{modelId:'zero-usage'}]);
  assert.equal(summary.requests.length,3);assert.equal(summary.tokens,621);assert.equal(summary.cost,.5);
- const model=summary.models.find(m=>m.id==='gemini-4-hydrogen');assert.equal(model.requests,2);assert.equal(model.peakTps,100);assert.ok(Math.abs(model.avgTps-400000/7000)<1e-9);
+ const model=summary.models.find(m=>m.id==='gemini-hydrogen');assert.equal(model.requests,2);assert.equal(model.peakTps,100);assert.ok(Math.abs(model.avgTps-400000/7000)<1e-9);
  assert.equal(summary.models.find(m=>m.id==='unknown').cost,null);assert.equal(summary.models.find(m=>m.id==='zero-usage').requests,0);
  assert.equal(summary.points.reduce((sum,p)=>sum+p.requests,0),3);
  assert.equal(summarizeRequests([{model:'x',timestampMs:1,inputTokens:1}],{start:0,end:2}).cost,null);
@@ -198,10 +198,10 @@ test('summarizeRequests computes overall and per-model cache hit rates and annot
   assert.equal(summary.cacheReadTokens,218000);
   assert.equal(summary.inputTokens,757000);
   assert.equal(summary.cacheHitPercent,22.4);
-  const neon=summary.models.find(m=>m.id==='gemini-4-neon');
+  const neon=summary.models.find(m=>m.id==='gemini-neon');
   assert.equal(neon.cacheReadTokens,218000);
   assert.equal(neon.cacheHitPercent,23.4);
-  const hydrogen=summary.models.find(m=>m.id==='gemini-4-hydrogen');
+  const hydrogen=summary.models.find(m=>m.id==='gemini-hydrogen');
   assert.equal(hydrogen.cacheHitPercent,0);
 
   const anomalies=annotateCacheAnomalies(reqs);
@@ -553,7 +553,7 @@ test('robustPeakTps filters short-stream inflation and isolated buffered spikes 
     staleTail
   ];
   const summary = summarizeRequests(rows, { start: 0, end: 10000 });
-  const neon = summary.models.find(m => m.id === 'gemini-4-neon');
+  const neon = summary.models.find(m => m.id === 'gemini-neon');
   for (const stats of [neon, summarizeDevices(rows)[0]]) {
     assert.equal(stats.peakTps, 165);
     assert.equal(stats.avgTps, 140);
@@ -725,11 +725,11 @@ test('summarizeRequests computes buffered-tail-aware per-model avgTtftMs while i
     { model: 'Gemini 4 Neon (High)', timestampMs: base + 6000, inputTokens: 100, outputTokens: 100, ttftMs: null, streamingMs: 1000, durationMs: 1000, status: 'success' },
     { model: 'Gemini 4 Neon (High)', timestampMs: base + 6200, inputTokens: 100, outputTokens: 100, ttftMs: 0, streamingMs: 1000, durationMs: 1000, status: 'success' }
   ];
-  const summary = summarizeRequests(requests.reverse(), { start: base, end: base + 10000 }, [{ modelId: 'gemini-4-argon', label: 'Gemini 4 Argon' }]);
-  const hydrogen = summary.models.find(m => m.id === 'gemini-4-hydrogen');
-  const carbon = summary.models.find(m => m.id === 'gemini-4-carbon');
-  const neon = summary.models.find(m => m.id === 'gemini-4-neon');
-  const argon = summary.models.find(m => m.id === 'gemini-4-argon');
+  const summary = summarizeRequests(requests.reverse(), { start: base, end: base + 10000 }, [{ modelId: 'gemini-argon', label: 'Gemini 4 Argon' }]);
+  const hydrogen = summary.models.find(m => m.id === 'gemini-hydrogen');
+  const carbon = summary.models.find(m => m.id === 'gemini-carbon');
+  const neon = summary.models.find(m => m.id === 'gemini-neon');
+  const argon = summary.models.find(m => m.id === 'gemini-argon');
   assert.equal(hydrogen.avgTtftMs, 2000);
   assert.equal(carbon.avgTtftMs, 15000);
   assert.equal(neon.avgTtftMs, null);

@@ -9,9 +9,9 @@ import { toZhTw } from '../lib/zh-tw.mjs';
 
 test('summarizeModelVariants omits single-variant models even when unrecorded historical rows exist', () => {
   const rows = [
-    { id: '1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a', status: 'success', inputTokens: 100, cacheReadTokens: 900, outputTokens: 200, timestampMs: 1000 },
+    { id: '1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a', status: 'success', inputTokens: 100, cacheReadTokens: 900, outputTokens: 200, timestampMs: 1000 },
     { id: '2', model: 'Gemini 4 Neon (XHigh)', status: 'success', inputTokens: 100, cacheReadTokens: 400, outputTokens: 100, timestampMs: 2000 },
-    { id: '3', model: 'Gemini 4 Neon (XHigh)', kind: 'compaction', responseModel: 'gemini-4-hydrogen', status: 'success', inputTokens: 50, outputTokens: 20, timestampMs: 3000 }
+    { id: '3', model: 'Gemini 4 Neon (XHigh)', kind: 'compaction', responseModel: 'gemini-hydrogen', status: 'success', inputTokens: 50, outputTokens: 20, timestampMs: 3000 }
   ];
   const map = summarizeModelVariants(rows);
   assert.equal(map.size, 0);
@@ -19,9 +19,9 @@ test('summarizeModelVariants omits single-variant models even when unrecorded hi
 
 test('summarizeModelVariants does not falsely split ordinary Hydrogen effort levels (High/XHigh/Medium) with identical responseModel', () => {
   const rows = [
-    { id: 'h-high', model: 'Gemini 4 Hydrogen (High)', modelEnum: 1525, responseModel: 'gemini-4-hydrogen', status: 'success', inputTokens: 500, outputTokens: 200, timestampMs: 1000 },
-    { id: 'h-xhigh', model: 'Gemini 4 Hydrogen (XHigh)', modelEnum: 1528, responseModel: 'gemini-4-hydrogen', status: 'success', inputTokens: 600, outputTokens: 250, timestampMs: 2000 },
-    { id: 'h-med', model: 'Gemini 4 Hydrogen (Medium)', responseModel: 'gemini-4-hydrogen', status: 'success', inputTokens: 300, outputTokens: 120, timestampMs: 3000 }
+    { id: 'h-high', model: 'Gemini 4 Hydrogen (High)', modelEnum: 1525, responseModel: 'gemini-hydrogen', status: 'success', inputTokens: 500, outputTokens: 200, timestampMs: 1000 },
+    { id: 'h-xhigh', model: 'Gemini 4 Hydrogen (XHigh)', modelEnum: 1528, responseModel: 'gemini-hydrogen', status: 'success', inputTokens: 600, outputTokens: 250, timestampMs: 2000 },
+    { id: 'h-med', model: 'Gemini 4 Hydrogen (Medium)', responseModel: 'gemini-hydrogen', status: 'success', inputTokens: 300, outputTokens: 120, timestampMs: 3000 }
   ];
   const map = summarizeModelVariants(rows);
   assert.equal(map.size, 0, 'ordinary effort levels with identical responseModel must not create fake routing variants');
@@ -29,20 +29,20 @@ test('summarizeModelVariants does not falsely split ordinary Hydrogen effort lev
 
 test('summarizeModelVariants aggregates multi-variant models accurately, sorts unrecorded last, and disambiguates same (model, responseModel) enum collisions', () => {
   const rows = [
-    { id: '1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon', status: 'success', inputTokens: 1000, cacheReadTokens: 3000, outputTokens: 400, thinkingTokens: 150, responseTokens: 250, ttftMs: 2000, streamingMs: 2000, durationMs: 4000, tpsDurationMs: 2000, tps: 200, tpsMode: 'stream', costUsd: 0.1, timestampMs: 1000 },
-    { id: '2', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a', status: 'success', inputTokens: 500, cacheReadTokens: 1500, outputTokens: 300, thinkingTokens: 100, responseTokens: 200, ttftMs: 1000, streamingMs: 2000, durationMs: 3000, tpsDurationMs: 2000, tps: 150, tpsMode: 'stream', costUsd: 0.05, timestampMs: 2000 },
-    { id: '3', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a', status: 'error', inputTokens: 200, cacheReadTokens: 0, outputTokens: 0, costUsd: 0.01, timestampMs: 3000 },
+    { id: '1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon', status: 'success', inputTokens: 1000, cacheReadTokens: 3000, outputTokens: 400, thinkingTokens: 150, responseTokens: 250, ttftMs: 2000, streamingMs: 2000, durationMs: 4000, tpsDurationMs: 2000, tps: 200, tpsMode: 'stream', costUsd: 0.1, timestampMs: 1000 },
+    { id: '2', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a', status: 'success', inputTokens: 500, cacheReadTokens: 1500, outputTokens: 300, thinkingTokens: 100, responseTokens: 200, ttftMs: 1000, streamingMs: 2000, durationMs: 3000, tpsDurationMs: 2000, tps: 150, tpsMode: 'stream', costUsd: 0.05, timestampMs: 2000 },
+    { id: '3', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a', status: 'error', inputTokens: 200, cacheReadTokens: 0, outputTokens: 0, costUsd: 0.01, timestampMs: 3000 },
     { id: '4', model: 'Gemini 4 Neon (XHigh)', status: 'success', inputTokens: 100, cacheReadTokens: 0, outputTokens: 50, costUsd: 0.01, timestampMs: 4000 },
-    { id: '5', model: 'Gemini 4 Hydrogen (High)', modelEnum: 1525, responseModel: 'gemini-4-hydrogen', status: 'success', inputTokens: 100, outputTokens: 50, timestampMs: 5000 },
-    { id: '6', model: 'Gemini 4 Hydrogen (High)', modelEnum: 1530, responseModel: 'gemini-4-hydrogen', status: 'success', inputTokens: 100, outputTokens: 50, timestampMs: 6000 }
+    { id: '5', model: 'Gemini 4 Hydrogen (High)', modelEnum: 1525, responseModel: 'gemini-hydrogen', status: 'success', inputTokens: 100, outputTokens: 50, timestampMs: 5000 },
+    { id: '6', model: 'Gemini 4 Hydrogen (High)', modelEnum: 1530, responseModel: 'gemini-hydrogen', status: 'success', inputTokens: 100, outputTokens: 50, timestampMs: 6000 }
   ];
   const map = summarizeModelVariants(rows);
-  const neon = map.get('gemini-4-neon');
+  const neon = map.get('gemini-neon');
   assert.ok(neon);
   assert.equal(neon.variantCount, 2);
   assert.equal(neon.totalRequests, 4);
   assert.equal(neon.variants.length, 3);
-  assert.equal(neon.variants[0].responseModel, 'gemini-4-neon-a');
+  assert.equal(neon.variants[0].responseModel, 'gemini-neon-a');
   assert.equal(neon.variants[0].requests, 2);
   assert.equal(neon.variants[0].sharePercent, 50);
   assert.equal(neon.variants[0].routingKind, 'variant');
@@ -50,17 +50,17 @@ test('summarizeModelVariants aggregates multi-variant models accurately, sorts u
   assert.equal(neon.variants[0].errors, 1);
   assert.equal(neon.variants[0].avgTps, 150);
   assert.equal(neon.variants[0].avgTpsMode, 'stream');
-  assert.equal(neon.variants[1].responseModel, 'gemini-4-neon');
+  assert.equal(neon.variants[1].responseModel, 'gemini-neon');
   assert.equal(neon.variants[1].routingKind, 'matched');
   assert.equal(neon.variants[1].cacheHitPercent, 75);
   assert.equal(neon.variants[1].avgTtftMs, 2000);
   assert.equal(neon.variants[2].unrecorded, true);
   assert.equal(neon.variants[2].requests, 1);
 
-  const hydro = map.get('gemini-4-hydrogen');
+  const hydro = map.get('gemini-hydrogen');
   assert.ok(hydro);
   assert.equal(hydro.variantCount, 2);
-  assert.deepEqual(hydro.variants.map(v => v.label).sort(), ['gemini-4-hydrogen (#1525)', 'gemini-4-hydrogen (#1530)']);
+  assert.deepEqual(hydro.variants.map(v => v.label).sort(), ['gemini-hydrogen (#1525)', 'gemini-hydrogen (#1530)']);
 });
 
 test('summarizeModelVariants uses sustained streams for average and peak, and falls back to whole-request timing', () => {
@@ -156,10 +156,10 @@ test('Overview Model statistics renders collapsible variant sub-rows, guards key
     accountEmails: ['alice@example.com'],
     fxRate: 7.2,
     requests: [
-      { id: 'n1', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon', status: 'success', inputTokens: 1000, cacheReadTokens: 3000, outputTokens: 400, ttftMs: 1500, streamingMs: 2000, durationMs: 3500, tpsDurationMs: 2000, tps: 200, tpsMode: 'stream', costUsd: 0.08, timestampMs: now - 60000, accountEmail: 'alice@example.com' },
-      { id: 'n2', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a', status: 'success', inputTokens: 500, cacheReadTokens: 2500, outputTokens: 300, ttftMs: 1200, streamingMs: 2000, durationMs: 3200, tpsDurationMs: 2000, tps: 150, tpsMode: 'stream', costUsd: 0.06, timestampMs: now - 30000, accountEmail: 'alice@example.com' },
-      { id: 'h1', conversationId: 'c2', model: 'Gemini 4 Hydrogen (High)', modelEnum: 1525, responseModel: 'gemini-4-hydrogen', status: 'success', inputTokens: 400, cacheReadTokens: 1000, outputTokens: 200, ttftMs: 800, streamingMs: 1000, durationMs: 1800, tpsDurationMs: 1000, tps: 200, tpsMode: 'stream', costUsd: 0.02, timestampMs: now - 15000, accountEmail: 'alice@example.com' },
-      { id: 'h2', conversationId: 'c2', model: 'Gemini 4 Hydrogen (Medium)', responseModel: 'gemini-4-hydrogen', status: 'success', inputTokens: 300, cacheReadTokens: 800, outputTokens: 150, ttftMs: 700, streamingMs: 900, durationMs: 1600, tpsDurationMs: 900, tps: 166, tpsMode: 'stream', costUsd: 0.01, timestampMs: now - 10000, accountEmail: 'alice@example.com' }
+      { id: 'n1', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon', status: 'success', inputTokens: 1000, cacheReadTokens: 3000, outputTokens: 400, ttftMs: 1500, streamingMs: 2000, durationMs: 3500, tpsDurationMs: 2000, tps: 200, tpsMode: 'stream', costUsd: 0.08, timestampMs: now - 60000, accountEmail: 'alice@example.com' },
+      { id: 'n2', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a', status: 'success', inputTokens: 500, cacheReadTokens: 2500, outputTokens: 300, ttftMs: 1200, streamingMs: 2000, durationMs: 3200, tpsDurationMs: 2000, tps: 150, tpsMode: 'stream', costUsd: 0.06, timestampMs: now - 30000, accountEmail: 'alice@example.com' },
+      { id: 'h1', conversationId: 'c2', model: 'Gemini 4 Hydrogen (High)', modelEnum: 1525, responseModel: 'gemini-hydrogen', status: 'success', inputTokens: 400, cacheReadTokens: 1000, outputTokens: 200, ttftMs: 800, streamingMs: 1000, durationMs: 1800, tpsDurationMs: 1000, tps: 200, tpsMode: 'stream', costUsd: 0.02, timestampMs: now - 15000, accountEmail: 'alice@example.com' },
+      { id: 'h2', conversationId: 'c2', model: 'Gemini 4 Hydrogen (Medium)', responseModel: 'gemini-hydrogen', status: 'success', inputTokens: 300, cacheReadTokens: 800, outputTokens: 150, ttftMs: 700, streamingMs: 900, durationMs: 1600, tpsDurationMs: 900, tps: 166, tpsMode: 'stream', costUsd: 0.01, timestampMs: now - 10000, accountEmail: 'alice@example.com' }
     ],
     errors: [],
     days: []
@@ -243,15 +243,15 @@ test('Overview Model statistics renders collapsible variant sub-rows, guards key
 
   // Cold-start render with dashboard === null (skeleton) followed by loaded dashboard must keep identical hook order (React #310)
   let tree = renderPage();
-  assert.equal(find(tree, 'agy-model-row-gemini-4-neon'), null, 'cold render with null dashboard shows skeleton');
+  assert.equal(find(tree, 'agy-model-row-gemini-neon'), null, 'cold render with null dashboard shows skeleton');
   currentDashboard = dashboard;
   tree = renderPage();
-  const neonRow = find(tree, 'agy-model-row-gemini-4-neon');
-  const neonToggle = find(tree, 'agy-model-variants-toggle-gemini-4-neon');
+  const neonRow = find(tree, 'agy-model-row-gemini-neon');
+  const neonToggle = find(tree, 'agy-model-variants-toggle-gemini-neon');
   assert.ok(neonToggle, 'multi-variant model should show variant toggle');
   assert.equal(neonToggle.props['aria-expanded'], false);
-  assert.equal(find(tree, 'agy-model-variants-toggle-gemini-4-hydrogen'), null, 'Hydrogen High+Medium with identical responseModel must NOT show fake toggle');
-  assert.equal(find(tree, 'agy-model-variant-row-gemini-4-neon-0'), null, 'collapsed by default');
+  assert.equal(find(tree, 'agy-model-variants-toggle-gemini-hydrogen'), null, 'Hydrogen High+Medium with identical responseModel must NOT show fake toggle');
+  assert.equal(find(tree, 'agy-model-variant-row-gemini-neon-0'), null, 'collapsed by default');
 
   // Keyboard Enter on child button inside parent row must NOT toggle parent row filter
   let parentPrevented = false;
@@ -263,10 +263,10 @@ test('Overview Model statistics renders collapsible variant sub-rows, guards key
   assert.equal(stopped, true);
 
   tree = renderPage();
-  const row0 = find(tree, 'agy-model-variant-row-gemini-4-neon-0');
-  const row1 = find(tree, 'agy-model-variant-row-gemini-4-neon-1');
+  const row0 = find(tree, 'agy-model-variant-row-gemini-neon-0');
+  const row1 = find(tree, 'agy-model-variant-row-gemini-neon-1');
   assert.ok(row0 && row1, 'expanding toggle must render both variant rows');
-  const drillBtn = find(tree, 'agy-model-variant-drill-gemini-4-neon-0');
+  const drillBtn = find(tree, 'agy-model-variant-drill-gemini-neon-0');
   assert.ok(drillBtn, 'non-unrecorded variant row should expose drill-down button');
   drillBtn.props.onClick({ stopPropagation() {} });
   tree = renderPage();
@@ -274,5 +274,5 @@ test('Overview Model statistics renders collapsible variant sub-rows, guards key
   assert.ok(reqTable, 'clicking variant drill-down should switch to Requests tab');
   assert.ok(find(tree, 'agy-events-chip-variant'), 'variant drill-down must display removable variant filter chip');
   const tbody = reqTable.children.find(c => c?.type === 'tbody');
-  assert.equal(tbody.children.length, 1, 'exact variant drill-down for gemini-4-neon must NOT over-match gemini-4-neon-a');
+  assert.equal(tbody.children.length, 1, 'exact variant drill-down for gemini-neon must NOT over-match gemini-neon-a');
 });

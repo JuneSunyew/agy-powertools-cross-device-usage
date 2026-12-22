@@ -172,7 +172,7 @@ test('Issue #375 Part A: offline quota snapshots persist locally with zero netwo
   const now = 1_796_500_000_000;
   const futureReset = now + 3 * 3600_000;
   const pastReset = now - 5 * 60_000;
-  const rates = [{ model: 'gemini-4-neon', input: 2, output: 12, cache: 0.2 }];
+  const rates = [{ model: 'gemini-neon', input: 2, output: 12, cache: 0.2 }];
 
   tracker.observe([
     {

@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,85 @@ sh ./install.sh
 
 ## 変更履歴
 
+### v2.20.17
+
+**不具合修正**
+- **overview** クォータ更新中も現在の週間集計期間を保持し、概要ページの週間使用量が当日集計と週間集計の間でちらつく不具合を修正
+
+### v2.20.16
+
+**新機能**
+- **plugins** コミュニティ連携拡張カタログに Project Style（プロジェクト別の配色、アイコン、未読バッジ設定、PR #791）および Command Hang Guard（バックグラウンドコマンドの通知タイムアウトを上限管理して無応答を防止、PR #808）を追加
+
+**不具合修正**
+- **settings** 翻訳セクション上部に「翻訳エンジン」と「翻訳先の言語」を集約し、3 つのサブパネル内の重複メニューと非 AI エンジン時の空パネルを削除 (#807)
+- **quota** 同一サイクル内で週間クォータのリセット時刻がわずかに前後した際にサイクル開始時刻を誤算する不具合を修正
+- **accounts** Antigravity 2.40 の統合ログイン認証ファイル形式に対応し、アカウント切替と Remote-SSH クォータ取得を修正 (#655)
+- **sidebar** 終了済み会話や残留サブエージェントの稼働状態を抑止し、サイドバーの稼働エフェクトやバッジが消えずに残る不具合を修正 (PR #792)
+- **sidebar** 起動時にサイドバーの描画が遅れた場合でもプロジェクトごとの表示会話数上限を再適用するよう修正 (#800, PR #804)
+- **providers** カスタムプロバイダーの API キー上限を 512 文字から 8192 文字へ引き上げ、不正な保存項目をスキップした際に警告を出力 (#801, PR #802)
+- **intent** 入力予測で Gemini 推論モデルの出力トークン上限を引き上げ、推論消費により候補が空になる不具合を修正 (#795, PR #796)
+- **macos** リネームや再パッケージされた Antigravity.app をファイル名だけでなくアプリ識別子でも検出するよう修正 (PR #786)
+
+### v2.20.15
+
+**不具合修正**
+- **codex** Codex 外部サブエージェントのファイル編集が `(+0 -0)` と表示される不具合を修正し、ローカルセッション記録から実際の増減行数と差分を復元（取得不可時は操作種別を表示）
+
+<details>
+<summary>v2.20.14 / v2.20.0</summary>
+
+### v2.20.14
+
+**新機能**
+- **remote-control** SSH 設定なしで単一ウィンドウの Remote Control（`rc~`）会話のコンテキストリング、生成速度、TTFT、概要のターン明細、進捗、サブエージェント統計をリアルタイム表示 (#777)
+- **subagents** 外部サブエージェントが実行中または返信待ちのとき、入力欄上部の単一行バーに状態を表示してワンクリックでライブ出力を開き、入力欄ビームも連動 (#772, #778)
+- **context** 「コンテキスト目標」設定と会話ごとの切替バーに 400K プリセットを追加 (#780)
+- **providers** OpenCode Go リクエストに分離セッション識別子を自動付与し、プロバイダー側の制限を回避 (#527, #783)
+
+**不具合修正**
+- **remote-control** チルダを含む Remote Control（`rc~`）会話 ID でサイドバービーム、入力欄ビーム、ホバープレビュー、プリフェッチ、分岐、下書き範囲が途切れる不具合を修正 (PR #776)
+- **sidebar** サイドバー実行中ビームと監視グループの描画負荷と状態キャッシュを最適化し、継続描画による CPU と GPU 負荷を大幅に削減 (#785)
+- **install** Windows でユーザーホームが非 ASCII の実ディレクトリを指すジャンクションの場合にインストールや更新が失敗する不具合を修正 (#779)
+- **wsl** WSL2 環境で Windows ユーザー名に非 ASCII 文字が含まれるとデバッグポートの検出に失敗する不具合を修正 (PR #781)
+- **i18n** 全 13 言語で「Message from parent agent」の静的翻訳を修正 (#784)
+
+### v2.20.13
+
+**不具合修正**
+- **models** 旧表記「Gemini 4 X」と現行表記「Gemini X」を同一モデルとして集計および価格参照に統合し、概要、リクエスト、料金表での重複表示を解消 (#771, PR #775)
+
+### v2.20.12
+
+**新機能**
+- **sidebar** 会話やプロジェクトのアーカイブ前に確認ダイアログを表示するオプション（既定オフ、誤操作防止のため既定でキャンセルにフォーカス）を追加 (PR #768)
+- **plugins** コミュニティ伴生拡張ディレクトリに Delete Guard（Turbo モード向け二層誤削除防止プラグイン、現在 Windows x64 対応）を追加 (PR #773)
+
+**不具合修正**
+- **pricing** Google AI Studio 価格ページの新しい表形式に対応し、安定版で公式価格の更新が失敗する不具合を修正 (PR #765)
+- **webdav** WSL 環境で WebDAV パスワード保存時に Windows 資格情報マネージャーを利用できず失敗する不具合を修正 (#767, PR #769)
+
+### v2.20.11
+
+**不具合修正**
+- **pricing** Antigravity 2.42.0 の「4」なし Gemini モデル名と組み込み Gemini Helium 公式基準単価に対応し、料金未表示とクォータ予算の計算不能を修正 (#763, PR #762)
+- **routing** 「4」なしの Gemini 表示名と対応する応答モデルを同一系統として認識し、異系統モデル誤判定を修正 (#761, PR #762)
+- **accounts** 「4」なしの Gemini モデル名を無料アカウント制限とモデル対応判定に適用 (PR #762)
+- **hooks** 外部サブエージェント無効時にウェイクアップフックを自動停止し、通常の MCP ツール呼び出しでの不要な Node 起動を解消 (#757)
+- **i18n** Antigravity 2.42.0 公式多言語の作業時間ラベルおよびサイドバーのローカル端末表記の非表示に対応
+
+### v2.20.10
+
+**新機能**
+- **sidebar** 左サイドバーのローカルプロジェクトや会話に付く「This computer」表記を隠すオプション（既定オフ）を追加し、プロジェクト名の表示幅を拡大 (PR #755)
+- **plugins** コミュニティ伴生拡張ディレクトリに Auto Skill（知見記録と段階的な Skill 管理）を追加 (PR #727)
+
+**不具合修正**
+- **linux** Antigravity 2.42.0 の Linux 版で実行ファイルとデスクトップ項目が `antigravity-app` に改名された変更に対応し、検出と起動復旧を修正 (#747, PR #754)
+- **preview** 引用符付きの文書属性値にエスケープされていない `>` が含まれると Office プレビューが失敗する不具合を修正 (PR #730)
+- **wsl** WSL ドライブマウント解析でドライブ直後に区切り文字がない場合の誤判定を修正 (PR #737)
+- **update** 無効なバージョン文字列を比較した際に新旧順序を誤判定する不具合を修正 (PR #736)
+
 ### v2.20.9
 
 **新機能**
@@ -361,9 +440,6 @@ sh ./install.sh
 - **native** Antigravity 2.41.0 および 2.41.1 に対応し、アップデート後にツールチップやサイドバー会話一覧の連携が切れてプラグイン画面が読み込まれない不具合を修正 (#648, #660, PR #651, PR #653)
 - **stability** 互換性エラー発生後に画面スクリプトの再注入を繰り返さないようにし、読み込み失敗時のメモリ増加やクラッシュを防止 (#661, PR #662)
 - **perf** 入力欄の光る枠を折りたたみ時、画面外スクロール時、非フォーカス時に一時停止し、設定したフレームレート上限に従って GPU 負荷を低減 (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

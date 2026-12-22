@@ -59,7 +59,7 @@ function seedConversationFixture(appDataDir, id, promptText) {
       bytesField(9, bytesField(10, context)),
       bytesField(11, duration(1)),
       bytesField(12, duration(3)),
-      bytesField(19, 'gemini-4-hydrogen')
+      bytesField(19, 'gemini-hydrogen')
     ));
     const genWithSteps = concat(generation, integer(2, 1), bytesField(4, id));
     db.prepare('INSERT INTO gen_metadata(idx, data) VALUES (?, ?)').run(0, genWithSteps);
@@ -434,7 +434,7 @@ test('startNativeIntegration routes SSH windows to remoteTelemetry, isolates dis
             sessions: {
               'sub-r1': {
                 conversationId: 'sub-r1',
-                modelName: 'gemini-4-hydrogen',
+                modelName: 'gemini-hydrogen',
                 contextWindow: { usedTokens: 500, maxTokens: 100000, models: [] },
                 telemetry: { stepCount: 2, requestCount: 1, totalTokens: 500, inputTokens: 100, cacheReadTokens: 400, outputTokens: 50 },
                 requests: []
@@ -444,7 +444,7 @@ test('startNativeIntegration routes SSH windows to remoteTelemetry, isolates dis
         },
         async dashboard(host, params) {
           remoteCalls.push({ method: 'dashboard', host, params });
-          return { requests: [{ id: 'r1', model: 'gemini-4-hydrogen', inputTokens: 100, cacheReadTokens: 0, outputTokens: 20, timestampMs: 1 }], totalRequests: 1, errors: [], totalErrors: 0, days: [], updatedAtMs: 1 };
+          return { requests: [{ id: 'r1', model: 'gemini-hydrogen', inputTokens: 100, cacheReadTokens: 0, outputTokens: 20, timestampMs: 1 }], totalRequests: 1, errors: [], totalErrors: 0, days: [], updatedAtMs: 1 };
         },
         async close() {
           remoteCalls.push({ method: 'close' });
@@ -676,7 +676,7 @@ test('local state cache invalidates on task.md edits, execution.live/subagent ti
       checkedAt: '2026-11-26T00:00:00.000Z',
       source: 'test',
       status: 'live',
-      rates: [{ model: 'gemini-4-hydrogen', input: 100, output: 200, cache: 50 }]
+      rates: [{ model: 'gemini-hydrogen', input: 100, output: 200, cache: 50 }]
     }), 'utf8');
     const r4 = await rpc(4, { method: 'state', conversationId: cid, knownRev: r3.stateRev });
     assert.equal(parseCalls, 3);
@@ -687,7 +687,7 @@ test('local state cache invalidates on task.md edits, execution.live/subagent ti
       checkedAt: '2026-11-26T00:00:00.000Z',
       source: 'test',
       status: 'live',
-      rates: [{ model: 'gemini-4-hydrogen', input: 500, output: 1000, cache: 250 }]
+      rates: [{ model: 'gemini-hydrogen', input: 500, output: 1000, cache: 250 }]
     }), 'utf8');
     const r5 = await rpc(5, { method: 'state', conversationId: cid, knownRev: r4.stateRev });
     assert.equal(parseCalls, 4);
@@ -946,7 +946,7 @@ test('Issue #398: remote worker stabilizes streaming state knownRev, caches unch
         bytesField(9, bytesField(10, context)),
         bytesField(11, duration(1)),
         bytesField(12, duration(3)),
-        bytesField(19, 'gemini-4-neon')
+        bytesField(19, 'gemini-neon')
       ));
       const genWithSteps = concat(generation, integer(2, 1), bytesField(4, `req-${id}`));
       db.prepare('INSERT INTO gen_metadata(idx, data) VALUES (?, ?)').run(0, genWithSteps);

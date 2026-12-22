@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,85 @@ sh ./install.sh
 
 ## 변경 이력
 
+### v2.20.17
+
+**버그 수정**
+- **overview** 한도를 새로 고치는 동안 현재 주간 집계 구간을 유지해 개요 페이지가 오늘 사용량과 주간 사용량 사이에서 깜박이는 문제 수정
+
+### v2.20.16
+
+**새 기능**
+- **plugins** 커뮤니티 동반 확장 목록에 Project Style(프로젝트별 색상, 아이콘, 읽지 않음 배지 설정, PR #791) 및 Command Hang Guard(백그라운드 명령 알림 시간 초과를 제한해 무응답 방지, PR #808) 추가
+
+**버그 수정**
+- **settings** 번역 섹션 상단으로 번역 엔진과 대상 언어 선택기를 통합하고 3개 하위 패널의 중복 선택기와 비 AI 엔진의 빈 패널을 제거 (#807)
+- **quota** 같은 주기 내에서 주간 한도 초기화 시각이 미세하게 변동할 때 주기 시작 시각을 잘못 계산하던 문제 수정
+- **accounts** Antigravity 2.40 통합 로그인 토큰 파일 형식을 지원하여 다중 계정 전환과 Remote-SSH 한도 조회 복구 (#655)
+- **sidebar** 완료된 대화와 잔류 서브에이전트의 실행 상태를 정리해 사이드바 실행 효과와 배지가 멈춰 남는 문제 수정 (PR #792)
+- **sidebar** 시작 시 사이드바가 늦게 마운트되면 프로젝트별 최대 표시 대화 수 제한을 다시 적용하도록 수정 (#800, PR #804)
+- **providers** 사용자 지정 공급자 API 키 길이 제한을 512자에서 8192자로 늘리고 손상된 저장 항목을 건너뛸 때 경고를 기록 (#801, PR #802)
+- **intent** 입력 의도 예측에서 Gemini 추론 모델의 출력 토큰 한도를 높여 추론 소진으로 빈 제안이 반환되던 문제 수정 (#795, PR #796)
+- **macos** 이름이 변경되었거나 재패키징된 Antigravity.app을 파일명 외에 앱 식별자로도 인식하도록 수정 (PR #786)
+
+### v2.20.15
+
+**버그 수정**
+- **codex** Codex 외부 서브에이전트의 파일 수정이 `(+0 -0)`으로 표시되던 문제를 수정해 로컬 세션 기록에서 실제 추가/삭제 줄 수와 변경 내역을 복원하고, 줄 수를 알 수 없을 때는 작업 유형을 표시
+
+<details>
+<summary>v2.20.14 / v2.20.0</summary>
+
+### v2.20.14
+
+**새 기능**
+- **remote-control** 별도 SSH 설정 없이 단일 창 Remote Control(`rc~`) 대화의 실시간 컨텍스트 링, 생성 속도, TTFT, 개요 턴 상세, 작업 진행률 및 서브에이전트 통계 지원 (#777)
+- **subagents** 외부 서브에이전트가 백그라운드에서 실행 중이거나 응답 대기 중일 때 입력창 상단 단일 행 바에 상태를 표시하고 클릭 한 번으로 실시간 출력을 열며 입력창 빔과 연동 (#772, #778)
+- **context** 컨텍스트 목표 기본 설정과 대화별 전환 바에 400K 단계 추가 (#780)
+- **providers** OpenCode Go 요청에 격리된 세션 라우팅 헤더를 자동 첨부해 공급자 제한을 방지 (#527, #783)
+
+**버그 수정**
+- **remote-control** 물결표가 포함된 Remote Control(`rc~`) 대화 ID에서 사이드바 빔, 입력창 빔, 호버 미리보기, 프리페치, 분기 및 임시저장 범위가 깨지는 문제 수정 (PR #776)
+- **sidebar** 사이드바 실행 빔과 모니터 그룹의 렌더링 비용 및 상태 캐시를 최적화해 지속적인 CPU 및 GPU 점유율 대폭 절감 (#785)
+- **install** Windows에서 사용자 홈 경로가 비ASCII 실제 폴더를 가리키는 정션/심볼릭 링크일 때 설치 및 앱 내 업데이트가 실패하던 문제 수정 (#779)
+- **wsl** WSL2 환경에서 Windows 사용자 이름에 비ASCII 문자가 포함되면 디버그 포트 경로 탐색에 실패하던 문제 수정 (PR #781)
+- **i18n** 전체 13개 언어에서 "Message from parent agent" 정적 번역 수정 (#784)
+
+### v2.20.13
+
+**버그 수정**
+- **models** 기존 "Gemini 4 X"와 현재 "Gemini X" 모델 이름을 하나로 통합하여 개요, 요청, 가격표 및 필터의 중복 표시를 해결 (#771, PR #775)
+
+### v2.20.12
+
+**새 기능**
+- **sidebar** 대화나 프로젝트를 보관하기 전에 확인 대화상자를 표시하는 옵션 추가(기본값 꺼짐, 실수 방지를 위해 기본 포커스는 취소) (PR #768)
+- **plugins** 커뮤니티 동반 확장 디렉터리에 Delete Guard 추가(Turbo 모드 2단계 오삭제 방지 플러그인, 현재 Windows x64 지원) (PR #773)
+
+**버그 수정**
+- **pricing** Google AI Studio 가격 페이지의 새 표 형식을 지원하여 안정 버전에서 공식 가격 새로고침이 실패하던 문제 수정 (PR #765)
+- **webdav** WSL 환경에서 WebDAV 비밀번호 저장 시 Windows 자격 증명 관리자를 사용하지 못해 실패하던 문제 수정 (#767, PR #769)
+
+### v2.20.11
+
+**버그 수정**
+- **pricing** Antigravity 2.42.0의 숫자 4가 없는 Gemini 모델 이름과 내장 Gemini Helium 공식 기준 요금을 지원하여 비용 미표시 및 할당량 예산 계산 불가 문제 수정 (#763, PR #762)
+- **routing** 숫자 4가 없는 Gemini 표시 이름과 일치하는 응답 모델을 동일 계열로 인식하여 교차 계열 오탐 수정 (#761, PR #762)
+- **accounts** 숫자 4가 없는 Gemini 모델 이름을 무료 계정 제한 및 모델 지원 검사에 적용 (PR #762)
+- **hooks** 외부 서브에이전트 비활성화 시 깨우기 훅을 자동 중지하여 일반 MCP 도구 호출의 불필요한 Node 실행 제거 (#757)
+- **i18n** Antigravity 2.42.0 공식 다국어 작업 시간 라벨 및 사이드바 로컬 장치 부제목 숨김 호환성 지원
+
+### v2.20.10
+
+**새 기능**
+- **sidebar** 왼쪽 사이드바의 로컬 프로젝트와 대화에 표시되는 "This computer" 접미사를 숨기는 옵션(기본 꺼짐)을 추가해 제목 표시 공간을 확보 (PR #755)
+- **plugins** 커뮤니티 동반 확장 목록에 Auto Skill(시행착오 기록 및 점진적 Skill 관리) 추가 (PR #727)
+
+**버그 수정**
+- **linux** Antigravity 2.42.0에서 Linux 실행 파일과 데스크톱 항목이 `antigravity-app`으로 변경된 사항을 지원해 감지와 실행 복구가 정상 동작하도록 수정 (#747, PR #754)
+- **preview** 따옴표로 감싼 문서 속성에 이스케이프되지 않은 `>` 문자가 있을 때 Office 미리보기가 실패하는 문제 수정 (PR #730)
+- **wsl** WSL 드라이브 마운트 경로 분석 시 드라이브 루트 뒤에 옵션 구분자가 없는 경우 오인식하던 문제 수정 (PR #737)
+- **update** 잘못된 버전 문자열 비교 시 유효한 버전 순서로 오판하던 문제 수정 (PR #736)
+
 ### v2.20.9
 
 **새 기능**
@@ -361,9 +440,6 @@ sh ./install.sh
 - **native** Antigravity 2.41.0 및 2.41.1을 지원하여 업그레이드 후 툴팁과 사이드바 대화 목록 연동이 깨져 플러그인 화면이 열리지 않던 문제 수정 (#648, #660, PR #651, PR #653)
 - **stability** 호환성 오류 발생 후 화면 스크립트를 반복 재주입하지 않도록 중단해 플러그인 로드 실패 시 메모리 증가와 클라이언트 충돌을 방지 (#661, PR #662)
 - **perf** 입력창 발광 테두리가 접히거나 화면 밖으로 벗어나거나 포커스를 잃었을 때 렌더링을 일시 중지하고 설정된 애니메이션 프레임 속도를 적용해 GPU 사용량 절감 (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

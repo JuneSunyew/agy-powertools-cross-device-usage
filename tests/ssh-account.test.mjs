@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
@@ -16,6 +16,7 @@ import {
   readStandaloneOAuthEnvelope,
   recordRemoteAccountObservation,
   recoverStandaloneOAuthCommit,
+  resolveStandaloneTokenPaths,
   resolveAccountFromTimeline,
   scanRemoteLanguageServers,
   stopRemoteLanguageServers
@@ -126,6 +127,126 @@ test('readStandaloneOAuthAccount extracts email and refreshHash without leaking 
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('unified token slot follows the session flag and OAuth metadata uses id_token_email', t => {
+  const home = mkdtempSync(join(tmpdir(), 'agy-ssh-unified-read-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const paths = resolveStandaloneTokenPaths({ home, env: {} });
+  mkdirSync(join(home, '.gemini'), { recursive: true });
+  assert.deepEqual(resolveStandaloneTokenPaths({ home, env: {}, tokenPath: paths.unified }), paths);
+  assert.deepEqual(resolveStandaloneTokenPaths({ home, env: { ANTIGRAVITY_STANDALONE_TOKEN_PATH: paths.flag } }), paths);
+  writeFileSync(paths.legacy, JSON.stringify({ id_token_email: 'legacy@example.com', token: { refresh_token: '1//legacy' } }));
+  writeFileSync(paths.unified, JSON.stringify({ unified: true, id_token_email: 'unified@example.com', token: { refresh_token: '1//unified' } }));
+
+  assert.equal(readStandaloneOAuthAccount({ home, env: {} }).email, 'legacy@example.com');
+  writeFileSync(paths.flag, '');
+  assert.equal(readStandaloneOAuthAccount({ home, env: {} }).email, 'unified@example.com');
+  assert.equal(readStandaloneOAuthEnvelope({ home, env: {} }).email, 'unified@example.com');
+  unlinkSync(paths.legacy);
+  assert.equal(readStandaloneOAuthAccount({ home, env: {} }).email, 'unified@example.com');
+  writeFileSync(paths.legacy, JSON.stringify({ id_token_email: 'stale@example.com' }));
+  assert.equal(readStandaloneOAuthAccount({ home, env: {} }).email, 'unified@example.com');
+  unlinkSync(paths.flag);
+  assert.equal(readStandaloneOAuthAccount({ home, env: {} }).email, 'stale@example.com');
+});
+
+test('account switch commits unified and legacy slots with the matching session flag and rolls back slot changes on failure', async t => {
+  const home = mkdtempSync(join(tmpdir(), 'agy-ssh-unified-switch-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const paths = resolveStandaloneTokenPaths({ home, env: {} });
+  mkdirSync(join(home, '.gemini'), { recursive: true });
+  const scopePath = join(home, '.config', 'antigravity', 'credential-user-scope');
+  mkdirSync(join(home, '.config', 'antigravity'), { recursive: true });
+  const legacyToken = JSON.stringify({ id_token_email: 'legacy@example.com', token: { refresh_token: '1//legacy' } });
+  const unifiedToken = `go-keyring-base64:${Buffer.from(JSON.stringify({ unified: true, id_token_email: 'unified@example.com', token: { refresh_token: '1//unified' } })).toString('base64')}`;
+  writeFileSync(paths.legacy, legacyToken);
+  writeFileSync(scopePath, 'original scope');
+  const envelopeFor = token => JSON.stringify({
+    v: 1,
+    token: Buffer.from(token).toString('base64'),
+    scope: Buffer.from('updated scope').toString('base64')
+  });
+
+  const toUnified = await applyStandaloneOAuthEnvelope(envelopeFor(unifiedToken), {
+    home, env: {}, scopePath, expectedEmail: 'unified@example.com', stopLanguageServers: false
+  });
+  assert.equal(toUnified.ok, true);
+  assert.equal(readStandaloneOAuthAccount({ home, env: {} }).email, 'unified@example.com');
+  assert.equal(existsSync(paths.legacy), false);
+  assert.equal(existsSync(paths.flag), true);
+  assert.equal(readFileSync(paths.unified, 'utf8'), unifiedToken);
+
+  const rollbackEnvelope = envelopeFor(legacyToken);
+  const failed = await applyStandaloneOAuthEnvelope(rollbackEnvelope, {
+    home, env: {}, scopePath, expectedEmail: 'legacy@example.com', stopLanguageServers: false,
+    onAfterScopeCommit() { throw new Error('fixture slot rollback'); }
+  });
+  assert.equal(failed.ok, false);
+  assert.equal(readFileSync(paths.unified, 'utf8'), unifiedToken);
+  assert.equal(existsSync(paths.legacy), false);
+  assert.equal(existsSync(paths.flag), true);
+  assert.equal(readFileSync(scopePath, 'utf8'), 'updated scope');
+
+  const toLegacy = await applyStandaloneOAuthEnvelope(rollbackEnvelope, {
+    home, env: {}, scopePath, expectedEmail: 'legacy@example.com', stopLanguageServers: false
+  });
+  assert.equal(toLegacy.ok, true);
+  assert.equal(readStandaloneOAuthAccount({ home, env: {} }).email, 'legacy@example.com');
+  assert.equal(readFileSync(paths.legacy, 'utf8'), legacyToken);
+  assert.equal(existsSync(paths.unified), false);
+  assert.equal(existsSync(paths.flag), false);
+
+  writeFileSync(paths.legacy, legacyToken);
+  writeFileSync(scopePath, 'scope before crash');
+  const crashScript = `
+    import { applyStandaloneOAuthEnvelope } from ${JSON.stringify(pathToFileURL(join(process.cwd(), 'lib', 'ssh-account.mjs')).href)};
+    const [tokenPath, scopePath, envelope] = process.argv.slice(1);
+    await applyStandaloneOAuthEnvelope(envelope, {
+      tokenPath, scopePath, stopLanguageServers: false,
+      onAfterScopeCommit() { process.exit(137); }
+    });
+  `;
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', crashScript, paths.legacy, scopePath, envelopeFor(unifiedToken)], {
+    windowsHide: true,
+    encoding: 'utf8'
+  });
+  assert.equal(child.status, 137, child.stderr);
+  assert.equal(existsSync(paths.flag), true);
+  assert.equal(existsSync(paths.legacy), false);
+  const recovered = await recoverStandaloneOAuthCommit({ tokenPath: paths.legacy, scopePath });
+  assert.equal(recovered.ok, true);
+  assert.equal(recovered.action, 'rolled-back');
+  assert.equal(readFileSync(paths.legacy, 'utf8'), legacyToken);
+  assert.equal(existsSync(paths.unified), false);
+  assert.equal(existsSync(paths.flag), false);
+  assert.equal(readFileSync(scopePath, 'utf8'), 'scope before crash');
+});
+
+test('SSH rollback removes a newly committed scope when no scope existed before the failed token commit', async t => {
+  const home = mkdtempSync(join(tmpdir(), 'agy-ssh-unified-empty-scope-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const paths = resolveStandaloneTokenPaths({ home, env: {} });
+  mkdirSync(join(home, '.gemini'), { recursive: true });
+  const scopePath = join(home, '.config', 'antigravity', 'credential-user-scope');
+  const originalToken = JSON.stringify({ id_token_email: 'old@example.com', token: { refresh_token: '1//old' } });
+  const nextToken = JSON.stringify({ unified: true, id_token_email: 'new@example.com', token: { refresh_token: '1//new' } });
+  writeFileSync(paths.legacy, originalToken);
+  const envelope = JSON.stringify({
+    v: 1,
+    token: Buffer.from(nextToken).toString('base64'),
+    scope: Buffer.from('new-scope').toString('base64')
+  });
+  const result = await applyStandaloneOAuthEnvelope(envelope, {
+    home, env: {}, scopePath, expectedEmail: 'new@example.com', stopLanguageServers: false,
+    onAfterScopeCommit() { throw new Error('simulated token commit failure'); }
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /simulated token commit failure/);
+  assert.equal(readFileSync(paths.legacy, 'utf8'), originalToken);
+  assert.equal(existsSync(paths.unified), false);
+  assert.equal(existsSync(paths.flag), false);
+  assert.equal(existsSync(scopePath), false);
 });
 
 test('recordRemoteAccountObservation keeps earliest anchor across token refreshes and appends on account switches', () => {
@@ -741,7 +862,12 @@ test('SSH credential switch rejects overlapping writes and restores old scope wh
     async stopFn() {
       markStaged();
       await stopping;
-      const temp = readdirSync(tokenDir).find(name => name.endsWith('.tmp'));
+      const temp = readdirSync(tokenDir).find(name => {
+        if (!name.endsWith('.tmp')) return false;
+        try { return readFileSync(join(tokenDir, name)).equals(Buffer.from(newToken)); }
+        catch { return false; }
+      });
+      assert.ok(temp, 'staged token should be present before the simulated commit failure');
       unlinkSync(join(tokenDir, temp));
       return { ok: true, stoppedPids: [777] };
     }
@@ -921,4 +1047,103 @@ test('applyStandaloneOAuthEnvelope recovers cleanly from abrupt mid-commit, clea
   assert.equal(readFileSync(c4Scope, 'utf8'), 'old-scope');
   assert.deepEqual(readdirSync(c4TokenDir), ['token']);
   assert.deepEqual(readdirSync(c4ScopeDir), ['scope']);
+});
+
+test('recoverStandaloneOAuthCommit validates all slot journal paths and resumes interrupted recovery', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'agy-ssh-recovery-path-collision-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const modUrl = pathToFileURL(join(process.cwd(), 'lib', 'ssh-account.mjs')).href;
+  const token = JSON.stringify({ unified: true, id_token_email: 'new@example.com', token: { refresh_token: '1//new' } });
+  const envelope = JSON.stringify({ v: 1, token: Buffer.from(token).toString('base64'), scope: Buffer.from('new-scope').toString('base64') });
+
+  async function createInterruptedJournal(name) {
+    const home = join(root, name);
+    mkdirSync(join(home, '.gemini'), { recursive: true });
+    mkdirSync(join(home, '.config', 'antigravity'), { recursive: true });
+    const paths = resolveStandaloneTokenPaths({ home, env: {} });
+    writeFileSync(paths.legacy, JSON.stringify({ id_token_email: 'old@example.com', token: { refresh_token: '1//old' } }));
+    const scopePath = join(home, '.config', 'antigravity', 'credential-user-scope');
+    const crashScript = `
+      import { applyStandaloneOAuthEnvelope } from ${JSON.stringify(modUrl)};
+      const [home, scopePath, envelope] = process.argv.slice(1);
+      await applyStandaloneOAuthEnvelope(envelope, {
+        home, env: {}, scopePath, stopLanguageServers: false,
+        onAfterScopeCommit() { process.exit(137); }
+      });
+    `;
+    const child = spawnSync(process.execPath, ['--input-type=module', '-e', crashScript, home, scopePath, envelope], {
+      windowsHide: true,
+      encoding: 'utf8'
+    });
+    assert.equal(child.status, 137, child.stderr);
+    return { home, paths };
+  }
+
+  const { home, paths } = await createInterruptedJournal('tampered');
+  const journalPath = join(home, '.gemini', '.jetski-standalone-oauth-token.agy-switch-journal.json');
+  const original = readFileSync(journalPath, 'utf8');
+  const victim = join(root, '.aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.tmp');
+  writeFileSync(victim, 'untouched');
+  const recover = () => recoverStandaloneOAuthCommit({ home, env: {} });
+  const { tempFiles, slotTransaction: { snapshots }, scopePath } = JSON.parse(original);
+  const backup = snapshots[0].backupPath;
+  const before = readFileSync(backup);
+  const mutations = [
+    j => { delete j.slotTransaction; },
+    j => { j.slotTransaction = null; },
+    j => { j.slotTransaction.snapshots = {}; },
+    j => { j.slotTransaction.snapshots.pop(); },
+    j => { j.slotTransaction.snapshots.push({ path: victim, existed: false, backupPath: '' }); },
+    j => { j.slotTransaction.snapshots[0].path = paths.unified; },
+    j => { j.slotTransaction.snapshots[0].path = victim; },
+    j => { j.slotTransaction.snapshots[1].path = victim; },
+    j => { j.slotTransaction.snapshots[0].backupPath = victim; },
+    j => { j.slotTransaction.snapshots[0].hash = '0'.repeat(64); },
+    j => { j.slotTransaction.targetTokenPath = victim; },
+    j => { j.slotTransaction.flagPath = victim; },
+    j => { j.tempFiles.stagedScope = victim; },
+    j => { j.tempFiles.stagedToken = backup; },
+    j => { j.tempFiles.stagedToken = `${home}/.gemini/../.gemini/.aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.tmp`; },
+    j => { j.phase = 'staging'; j.tempFiles.stagedFlag = victim; }
+  ];
+  const link = join(home, '.gemini', '.bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.tmp');
+  try {
+    symlinkSync(victim, link, 'file');
+    mutations.push(j => { j.slotTransaction.snapshots[0].backupPath = link; });
+  } catch (error) { if (error.code !== 'EPERM') throw error; }
+  for (const mutate of mutations) {
+    const journal = JSON.parse(original);
+    mutate(journal);
+    writeFileSync(journalPath, JSON.stringify(journal));
+    assert.equal((await recover()).ok, false, String(mutate));
+    assert.equal(readFileSync(victim, 'utf8'), 'untouched');
+    assert.equal(readFileSync(scopePath, 'utf8'), 'new-scope');
+    assert.equal(existsSync(paths.flag), true);
+    assert.equal(existsSync(paths.legacy), false);
+    assert.deepEqual(readFileSync(backup), before);
+    assert.equal(existsSync(tempFiles.stagedToken), true);
+    assert.equal(existsSync(journalPath), true);
+  }
+  writeFileSync(journalPath, original);
+  // Simulate a crash after a backup was consumed, before journal cleanup.
+  renameSync(backup, paths.legacy);
+  assert.equal((await recover()).action, 'rolled-back');
+  assert.deepEqual(readFileSync(paths.legacy), before);
+  assert.equal(existsSync(paths.flag), false);
+  assert.equal(existsSync(scopePath), false);
+  assert.equal((await recover()).action, 'none');
+
+  const unifiedCollision = await createInterruptedJournal('unified-token');
+  const tokenCollision = await recoverStandaloneOAuthCommit({
+    home: unifiedCollision.home, env: {}, scopePath: unifiedCollision.paths.unified
+  });
+  assert.equal(tokenCollision.ok, false);
+  assert.match(tokenCollision.error, /token 和 scope 指向同一文件/);
+
+  const flagCollision = await createInterruptedJournal('session-flag');
+  const flagCollisionResult = await recoverStandaloneOAuthCommit({
+    home: flagCollision.home, env: {}, scopePath: flagCollision.paths.flag
+  });
+  assert.equal(flagCollisionResult.ok, false);
+  assert.match(flagCollisionResult.error, /token 和 scope 指向同一文件/);
 });

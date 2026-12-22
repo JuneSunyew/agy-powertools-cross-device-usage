@@ -213,6 +213,7 @@ test('Issue #138: installPlugin leaves ASCII Windows users untouched with comman
 test('Issue #138: installPlugin patches sidecar.json to pure-ASCII node.exe for non-ASCII Windows users and updates receipt sha256', async () => {
   const s = createSandbox('用户目录');
   try {
+    createSettingsStore(s.paths.data).set({ externalSubagents: true });
     const asciiNode = 'C:\\Program Files\\nodejs\\node.exe';
     const result = await installPlugin({
       bundle,
@@ -395,6 +396,7 @@ test('WebDAV runtime and locale modules are required in release archives', () =>
 });
 
 const optionalPaths = [
+  ['hooks.json', 'externalSubagents'],
   ['mcp_config.json', 'externalSubagents'],
   ['skills/external-subagent/SKILL.md', 'externalSubagents'],
   ['skills/branch-session/SKILL.md', 'responseBranch']
@@ -418,12 +420,16 @@ test('install and settings changes keep pristine optional files and a receipt fo
     const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
     for (const file of receipt.files) assert.equal(sha256(readFileSync(join(s.paths.installed, file.path))), file.sha256);
     for (const [path, key] of optionalPaths) {
-      const bundled = bundle.files.find(file => file.path === path);
       const enabled = settings.get()[key];
+      const optEntry = receipt.optionalFiles.find(file => file.path === path);
+      assert.ok(optEntry, path);
+      if (path !== 'hooks.json') {
+        const bundled = bundle.files.find(file => file.path === path);
+        assert.deepEqual(optEntry, { path, sha256: bundled.sha256 });
+      }
       assert.equal(existsSync(join(s.paths.installed, path)), enabled, path);
       assert.equal(receipt.files.some(file => file.path === path), enabled, path);
-      assert.deepEqual(receipt.optionalFiles.find(file => file.path === path), { path, sha256: bundled.sha256 });
-      assert.equal(sha256(readFileSync(join(s.paths.data, 'optional-components', bundled.sha256))), bundled.sha256);
+      assert.equal(sha256(readFileSync(join(s.paths.data, 'optional-components', optEntry.sha256))), optEntry.sha256);
     }
   }
   await installPlugin({ bundle, home: s.home, stop: noopStop });
@@ -434,6 +440,33 @@ test('install and settings changes keep pristine optional files and a receipt fo
   assert.equal(existsSync(join(s.paths.installed, 'skills', 'branch-session')), false);
   await sync(() => settings.reset());
   check();
+});
+
+test('Issue #757: legacy receipts migrate hooks.json into optionalFiles and disable it when externalSubagents is off', async t => {
+  const s = createSandbox();
+  t.after(s.clean);
+  const settings = createSettingsStore(s.paths.data);
+  const receiptPath = join(s.paths.installed, '.agy-install.json');
+  const sync = (update, opts) => updateInstalledComponentSettings({ home: s.home, pluginDir: s.paths.installed, dataDir: s.paths.data }, settings, update, opts);
+  settings.set({ externalSubagents: true });
+  await installPlugin({ bundle, home: s.home, stop: noopStop });
+  // Simulate a pre-#757 receipt that already tracked 3 optionalFiles while hooks.json remained in files.
+  const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
+  const hooksFile = receipt.files.find(file => file.path === 'hooks.json');
+  assert.ok(hooksFile);
+  receipt.optionalFiles = receipt.optionalFiles.filter(file => file.path !== 'hooks.json');
+  atomicJson(receiptPath, receipt);
+  settings.set({ externalSubagents: false });
+
+  await sync(() => settings.get(), { legacyOnly: true });
+  assert.equal(existsSync(join(s.paths.installed, 'hooks.json')), false);
+  const migrated = JSON.parse(readFileSync(receiptPath, 'utf8'));
+  assert.deepEqual(migrated.optionalFiles.find(file => file.path === 'hooks.json'), hooksFile);
+  assert.equal(migrated.files.some(file => file.path === 'hooks.json'), false);
+
+  await sync(() => settings.set({ externalSubagents: true }));
+  assert.equal(existsSync(join(s.paths.installed, 'hooks.json')), true);
+  assert.equal(sha256(readFileSync(join(s.paths.installed, 'hooks.json'))), hooksFile.sha256);
 });
 
 test('checkout and worktree destinations keep source files during install and live synchronization', async t => {

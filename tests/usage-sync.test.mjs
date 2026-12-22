@@ -1233,7 +1233,7 @@ test('multi-account SSH sync attributes verified remoteAccount requests while ke
     const preToken = singleAccount.requests.find(r => r.id === 'ssh-pre-token');
     assert.equal(preToken.isSshPeer, true);
     const groups = [{ displayName: 'Gemini', buckets: [{ bucketId: 'gemini-weekly', window: 'weekly', remainingFraction: 0.8, resetTimeMs: now + 60_000 }] }];
-    const rates = [{ model: 'gemini-4-hydrogen', input: 1, output: 2, cache: 0 }];
+    const rates = [{ model: 'gemini-hydrogen', input: 1, output: 2, cache: 0 }];
     // Both a single-account timeline and an isolated multi-account timeline must exclude this row.
     for (const tracker of [createQuotaTracker(join(root, 'single')), quota]) {
       const result = tracker.observe(groups, [preToken], rates, now, 'acct-b@example.com');

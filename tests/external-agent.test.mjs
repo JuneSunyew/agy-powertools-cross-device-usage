@@ -3203,6 +3203,7 @@ test('Direct-API Gemini worker preserves thoughtSignature (including pendingThou
 function makeDirectWorkerFixture(t, {
   protocol = 'openai',
   model = 'gpt-6.2-sol',
+  baseUrl = 'https://relay.example/v1',
   permission = 'read-only',
   completeAgentTurnFn,
   fetcher,
@@ -3221,7 +3222,7 @@ function makeDirectWorkerFixture(t, {
     externalPermission: permission
   }), 'utf8');
   const providerStore = {
-    list: () => [{ id: 'prov_fix', name: 'FixtureRelay', protocol, baseUrl: 'https://relay.example/v1', apiKey: 'sk-fix', models: [model] }],
+    list: () => [{ id: 'prov_fix', name: 'FixtureRelay', protocol, baseUrl, apiKey: 'sk-fix', models: [model] }],
     get: id => (id === 'prov_fix' ? providerStore.list()[0] : null),
     resolveModel: ref => {
       const [pid, resolvedModel] = ref.split('::');
@@ -3230,7 +3231,7 @@ function makeDirectWorkerFixture(t, {
         ok: true,
         provider: { id: 'prov_fix', name: 'FixtureRelay', protocol },
         protocol,
-        baseUrl: 'https://relay.example/v1',
+        baseUrl,
         apiKey: 'sk-fix',
         model: resolvedModel
       };
@@ -3243,6 +3244,45 @@ function makeDirectWorkerFixture(t, {
   return { dataDir, cwd, providerStore, service, sessionPath, readSession };
 }
 
+test('OpenCode Go Direct API workers reuse their session through tool calls and persisted resumes', async t => {
+  const sessionIds = [];
+  const fetcher = async (_url, init) => {
+    sessionIds.push(new Headers(init.headers).get('x-opencode-session'));
+    const message = sessionIds.length === 1
+      ? { tool_calls: [{ id: 'list-1', type: 'function', function: { name: 'list_dir', arguments: '{"path":"."}' } }] }
+      : { content: 'Done' };
+    return Response.json({ choices: [{ message, finish_reason: message.tool_calls ? 'tool_calls' : 'stop' }] });
+  };
+  const { cwd, dataDir, providerStore, service, readSession, sessionPath } = makeDirectWorkerFixture(t, {
+    baseUrl: 'https://opencode.ai/inference/go/openai/v1', model: 'kimi-k3', fetcher
+  });
+  const worker = await service.runWorker({ prompt: 'List the workspace', cwd, enableProviderWebSearch: false });
+  assert.equal(worker.ok, true, worker.error);
+  assert.equal(worker.steps, 2);
+  const saved = readSession(worker.sessionId);
+  assert.match(saved.openCodeSessionId, /^ses_[a-f0-9]{32}$/);
+
+  const coldService = createExternalAgentService({ dataDir, providerStore, fetcher });
+  const resume = () => coldService.continueWorker({ sessionId: worker.sessionId, prompt: 'Continue', cwd, enableProviderWebSearch: false });
+  const continued = await resume();
+  assert.equal(continued.ok, true, continued.error);
+  assert.deepEqual(sessionIds, Array(3).fill(saved.openCodeSessionId));
+
+  const ask = await service.ask({ prompt: 'One-off question', enableProviderWebSearch: false });
+  assert.equal(ask.ok, true, ask.error);
+  assert.match(sessionIds[3], /^ses_[a-f0-9]{32}$/);
+  assert.notEqual(sessionIds[3], saved.openCodeSessionId);
+
+  const oldRecord = readSession(worker.sessionId);
+  delete oldRecord.openCodeSessionId;
+  writeFileSync(sessionPath(worker.sessionId), JSON.stringify(oldRecord));
+  const fromOldRecord = await resume();
+  assert.equal(fromOldRecord.ok, true, fromOldRecord.error);
+  const upgraded = readSession(worker.sessionId);
+  assert.match(upgraded.openCodeSessionId, /^ses_[a-f0-9]{32}$/);
+  assert.equal(sessionIds[4], upgraded.openCodeSessionId);
+  assert.notEqual(upgraded.openCodeSessionId, saved.openCodeSessionId);
+});
 test('Issue #325 attributes MCP workers using bounded full transcript recovery and retains ambiguous live workers', async t => {
   const tmp = makeTempDir('agy-full-transcript-');
   t.after(() => tmp.clean());
@@ -4147,7 +4187,7 @@ test('Codex grants full access only with opt-in, rechecks the resume ceiling, an
 test('direct API workers calibrate saved Gemini 4 Hydrogen none before sending requests', async t => {
   const { dir } = makeTempDir();
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const target = 'hydrogen::gemini-4-hydrogen';
+  const target = 'hydrogen::gemini-hydrogen';
   writeFileSync(join(dir, 'settings.json'), JSON.stringify({
     externalSubagents: true, externalWorkerTarget: target, externalWorkerEffort: 'none'
   }));
@@ -4156,7 +4196,7 @@ test('direct API workers calibrate saved Gemini 4 Hydrogen none before sending r
     dataDir: dir,
     providerStore: {
       list: () => [],
-      resolveModel: () => ({ ok: true, protocol: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-4-hydrogen', apiKey: 'test-key' })
+      resolveModel: () => ({ ok: true, protocol: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-hydrogen', apiKey: 'test-key' })
     },
     fetcher: async (_url, init) => {
       bodies.push(JSON.parse(init.body));

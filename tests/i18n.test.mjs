@@ -4,6 +4,25 @@ import{renderAuxPaneHtml}from'../lib/sidecar-ui.mjs';
 import{formatRelativeTime,formatResetCountdown}from'../lib/account-helpers.mjs';
 import{createSettingsStore}from'../lib/settings.mjs';
 import{loadCustomI18n}from'../lib/native-host.mjs';
+test('Issue #784: Message from parent agent and From parent agent have accurate static translations across all 13 languages', () => {
+  const document = { nodeType: 9, createTreeWalker: () => ({ nextNode: () => null }), querySelectorAll: () => [] };
+  const context = vm.createContext({ document, NodeFilter: { SHOW_TEXT: 4 }, __agyToZhTw: toZhTw, MutationObserver: class { observe() {} disconnect() {} } });
+  vm.runInContext(readFileSync('lib/native-i18n.js', 'utf8'), context);
+  const t = context.__agyI18n.t;
+  assert.equal(t('Message from parent agent', 'zh-CN'), '来自父智能体的消息');
+  assert.equal(t('Message from parent agent', 'zh-TW'), '來自父智能體的訊息');
+  assert.equal(t('From parent agent', 'zh-CN'), '来自父智能体');
+  assert.equal(t('From parent agent', 'zh-TW'), '來自父智能體');
+  for (const language of SUPPORTED_LANGUAGES) {
+    if (language === 'zh-CN' || language === 'zh-TW' || language === 'en') continue;
+    const pack = getLocalePack(language);
+    assert.ok(pack?.entries?.['Message from parent agent'], `missing Message from parent agent in ${language}`);
+    assert.ok(pack?.entries?.['From parent agent'], `missing From parent agent in ${language}`);
+    assert.doesNotMatch(pack.entries['Message from parent agent'], /[\u00b7\u2022\u2027\u30fb]/u, language);
+    assert.doesNotMatch(pack.entries['From parent agent'], /[\u00b7\u2022\u2027\u30fb]/u, language);
+  }
+});
+
 test('the remote statistics hint is translated in every supported language', () => {
   const zh = '部分统计无法显示。请在远端服务器上安装 Node.js 22.13 或更高版本。';
   const tw = '部分統計資料無法顯示。請在遠端伺服器上安裝 Node.js 22.13 或更新版本。';
@@ -4004,6 +4023,42 @@ test('Issue #443 & #447: all Antigravity v2.38 start-screen greetings/personas a
     if (lang !== 'en' && !lang.startsWith('zh')) {
       assert.notEqual(voiceLabel, 'Hide composer voice mode button', `${lang}: missing Hide composer voice mode button`);
       assert.notEqual(voiceDesc, 'Off by default. Hide the dark Voice mode pill button in the composer (active voice sessions remain visible).', `${lang}: missing Hide composer voice mode button desc`);
+    }
+    const hideMachineLabel = uiText('隐藏侧栏本机标签', 'Hide sidebar "This computer" label', lang);
+    const hideMachineDesc = uiText(
+      '默认关闭。隐藏左侧边栏项目标题和会话副标题中的“This computer”或“本机”后缀，释放项目名显示空间（远端设备与离线标识保留显示）。',
+      'Off by default. Hide the "This computer" suffix on local project headers and conversation subtitles in the left sidebar to reclaim project title width (remote devices and offline badges stay visible).',
+      lang
+    );
+    assert.doesNotMatch(hideMachineLabel, forbiddenDot);
+    assert.doesNotMatch(hideMachineDesc, forbiddenDot);
+    if (lang !== 'en' && !lang.startsWith('zh')) {
+      assert.notEqual(hideMachineLabel, 'Hide sidebar "This computer" label', `${lang}: missing Hide sidebar "This computer" label`);
+      assert.notEqual(hideMachineDesc, 'Off by default. Hide the "This computer" suffix on local project headers and conversation subtitles in the left sidebar to reclaim project title width (remote devices and offline badges stay visible).', `${lang}: missing Hide sidebar "This computer" label desc`);
+    }
+    const confirmArchivePairs = [
+      ['归档前二次确认', 'Confirm before archiving'],
+      [
+        '默认关闭。归档会话或项目前弹出确认窗口（支持按钮、右键菜单与快捷键），防止侧栏悬停或菜单误触。',
+        'Off by default. Show a confirmation dialog before archiving a conversation or project from buttons, menus, or shortcuts to prevent accidental clicks.'
+      ],
+      ['归档会话', 'Archive conversation'],
+      [
+        '确定要归档此会话吗？归档后可在归档列表中恢复。',
+        'Archive this conversation? You can restore it later from archived conversations.'
+      ],
+      [
+        '确定要归档此项目吗？归档后可在已归档项目中恢复。',
+        'Archive this project? You can restore it later from archived projects.'
+      ],
+      ['归档会话失败', 'Failed to archive conversation']
+    ];
+    for (const [zh, en] of confirmArchivePairs) {
+      const resolved = uiText(zh, en, lang);
+      assert.doesNotMatch(resolved, forbiddenDot, `${lang}: forbidden dot in ${resolved}`);
+      if (lang !== 'en' && !lang.startsWith('zh')) {
+        assert.notEqual(resolved, en, `${lang}: missing translation for ${en}`);
+      }
     }
   }
   ctx.__agyLocalization.dispose();

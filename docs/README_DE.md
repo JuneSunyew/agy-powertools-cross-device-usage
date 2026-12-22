@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT-Lizenz" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Plattform" />
   </p>
@@ -318,6 +318,85 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 
 ## Changelog
 
+### v2.20.17
+
+**Fehlerbehebungen**
+- **overview** Aktives Wochenzeitfenster beim Aktualisieren des Kontingents stabil gehalten, sodass die Übersicht nicht mehr zwischen Tages- und Wochenverbrauch flackert
+
+### v2.20.16
+
+**Neue Funktionen**
+- **plugins** Project Style (projektbezogene Farbverläufe, Symbole und Ungelesen-Badges, PR #791) und Command Hang Guard (begrenzt Benachrichtigungs-Timeouts für Hintergrundbefehle gegen stilles Hängenbleiben, PR #808) im Community-Erweiterungsverzeichnis ergänzt
+
+**Fehlerbehebungen**
+- **settings** Gemeinsame Auswahl für Übersetzungs-Engine und Zielsprache an den Anfang der Übersetzungsgruppe verschoben, doppelte Menüs in den drei Unterbereichen entfernt und leere Titel-Schublade ohne KI-Engine ausgeblendet (#807)
+- **quota** Fehlberechnung des Wochenzyklus-Beginns bei leichter Abweichung der zurückgemeldeten Reset-Zeit innerhalb desselben Zyklus behoben
+- **accounts** Unterstützung für das vereinheitlichte Antigravity-2.40-Anmeldetoken-Format für Kontowechsel und Remote-SSH-Kontingentabruf ergänzt (#655)
+- **sidebar** Veraltete Laufzustände abgeschlossener Chats und liegengebliebener Subagenten unterdrückt, sodass laufende Seitenleisten-Effekte und Badges nicht hängen bleiben (PR #792)
+- **sidebar** Projektbezogenes Gesprächslimit beim verzögerten Einbinden der Seitenleiste nach dem Start automatisch erneut angewendet (#800, PR #804)
+- **providers** Maximale Länge für benutzerdefinierte API-Schlüssel von 512 auf 8192 Zeichen erhöht und Warnung beim Überspringen ungültiger Einträge ergänzt (#801, PR #802)
+- **intent** Ausgabetoken-Budget für Gemini-Reasoning-Modelle bei der Eingabevorhersage erhöht, damit Vorschläge nicht leer bleiben (#795, PR #796)
+- **macos** Umbenannte oder neu paketierte Antigravity-Apps anhand der App-Kennung statt nur über den Dateinamen erkannt (PR #786)
+
+### v2.20.15
+
+**Fehlerbehebungen**
+- **codex** Fehlerhafte `(+0 -0)`-Anzeige bei Dateiänderungen durch Codex-Sub-Agenten behoben: echte hinzugefügte/entfernte Zeilen und Diffs werden aus lokalen Sitzungsprotokollen gelesen, ohne Werte wird stattdessen die Änderungsart angezeigt
+
+<details>
+<summary>v2.20.14 / v2.20.0</summary>
+
+### v2.20.14
+
+**Neue Funktionen**
+- **remote-control** Live-Kontextanzeige, Generierungsgeschwindigkeit, TTFT, Runden-Details in der Übersicht, Aufgabenfortschritt und Sub-Agenten-Statistiken für Remote-Control-Sitzungen (`rc~`) ohne SSH-Einrichtung (#777)
+- **subagents** Aktive und auf Antwort wartende externe Sub-Agenten einzeilig über dem Eingabefeld anzeigen, per Klick direkt öffnen und mit dem Eingabefeld-Leuchtrand koppeln (#772, #778)
+- **context** Neue 400K-Stufe für das Standard-Kontextziel und den Umschalter pro Unterhaltung hinzugefügt (#780)
+- **providers** Isolierte Sitzungs-Header für OpenCode-Go-Anfragen ergänzt, um Anbieter-Ratenlimits zu vermeiden (#527, #783)
+
+**Fehlerbehebungen**
+- **remote-control** Seitenleisten-Leuchtrand, Eingabefeld-Leuchtrand, Hover-Vorschau, Vorabladen, Verzweigen und Entwurfs-Zuordnung bei Remote-Control-IDs (`rc~`) mit Tilde behoben (PR #776)
+- **sidebar** Zeichenaufwand und Status-Caching für Seitenleisten-Leuchtrand und Überwachungsgruppe optimiert, um CPU- und GPU-Last deutlich zu senken (#785)
+- **install** Installation und In-App-Update unter Windows behoben, wenn das Benutzerprofil eine Verzeichnisverbindung zu einem realen Nicht-ASCII-Ordner ist (#779)
+- **wsl** Debug-Port-Erkennung unter WSL2 bei Windows-Benutzernamen mit Nicht-ASCII-Zeichen behoben (PR #781)
+- **i18n** Statische Übersetzungen für „Message from parent agent“ in allen 13 Sprachen korrigiert (#784)
+
+### v2.20.13
+
+**Fehlerbehebungen**
+- **models** Ältere „Gemini 4 X“- und aktuelle „Gemini X“-Modellnamen in Übersicht, Anfragen, Preisen und Filtern zu einem gemeinsamen Eintrag zusammengeführt (#771, PR #775)
+
+### v2.20.12
+
+**Neue Funktionen**
+- **sidebar** Optionalen Bestätigungsdialog vor dem Archivieren von Unterhaltungen oder Projekten hinzugefügt (standardmäßig aus, Fokus standardmäßig auf Abbrechen) (PR #768)
+- **plugins** Delete Guard (zweistufiger Löschschutz für den Turbo-Modus, derzeit Windows x64) im Verzeichnis der Community-Begleiterweiterungen ergänzt (PR #773)
+
+**Fehlerbehebungen**
+- **pricing** Neues Tabellenformat der Google AI Studio Preisseite unterstützt, damit das Aktualisieren der Modellpreise in Stable wieder funktioniert (PR #765)
+- **webdav** Speichern von WebDAV-Passwörtern unter WSL behoben, sodass die Windows-Anmeldeinformationsverwaltung korrekt genutzt wird (#767, PR #769)
+
+### v2.20.11
+
+**Fehlerbehebungen**
+- **pricing** Unterstützung für Antigravity 2.42.0 Gemini-Modellnamen ohne „4“ sowie integrierte Gemini-Helium-Referenzpreise, wodurch fehlende Kosten und blockierte Kontingentberechnungen behoben werden (#763, PR #762)
+- **routing** Erkennung von Gemini-Anzeigenamen ohne „4“ zusammen mit ihren passenden Antwortmodellen ohne falsche Fremdfamilien-Warnungen (#761, PR #762)
+- **accounts** Übernahme derselben Zuordnung für Free-Tier-Prüfungen und Kontokompatibilität (PR #762)
+- **hooks** Automatische Deaktivierung des Aufwach-Hooks bei abgeschalteten externen Subagenten, um unnötige Node-Starts bei regulären MCP-Aufrufen zu vermeiden (#757)
+- **i18n** Unterstützung der offiziellen mehrsprachigen Antigravity-2.42.0-Labels für Bearbeitungsdauer und das Ausblenden lokaler Rechnernamen in der Seitenleiste
+
+### v2.20.10
+
+**Neue Funktionen**
+- **sidebar** Neue Option (standardmäßig aus) zum Ausblenden des Suffixes „This computer“ bei lokalen Projekten und Chats in der linken Seitenleiste für mehr Titelbreite (PR #755)
+- **plugins** Auto Skill (Erfassen von Stolperfallen und schrittweise Skill-Verwaltung) zum Verzeichnis der Community-Begleiterweiterungen hinzugefügt (PR #727)
+
+**Fehlerbehebungen**
+- **linux** Anpassung an die Umbenennung der Linux-Programmdatei und Desktop-Verknüpfung in `antigravity-app` ab Antigravity 2.42.0, damit Erkennung und Startwiederherstellung weiter funktionieren (#747, PR #754)
+- **preview** Fehler in der Office-Vorschau behoben, wenn Dokumentattribute in Anführungszeichen ein nicht maskiertes `>` enthalten (PR #730)
+- **wsl** Fehlerhafte Zuordnung beim Auslesen von WSL-Laufwerkseinbindungen ohne nachfolgendes Optionstrennzeichen behoben (PR #737)
+- **update** Fehler beim Versionsvergleich behoben, durch den ungültige Versionsangaben als gültige Reihenfolge gewertet wurden (PR #736)
+
 ### v2.20.9
 
 **Neue Funktionen**
@@ -361,9 +440,6 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **native** Unterstützung für Antigravity 2.41.0 und 2.41.1 ergänzt, sodass Kurzinfos und Seitenleisten-Gesprächsliste nach dem Update wieder laden (#648, #660, PR #651, PR #653)
 - **stability** Wiederholtes Nachladen des Oberflächenskripts nach Kompatibilitätsfehlern gestoppt, um steigenden Speicherverbrauch und Abstürze zu vermeiden (#661, PR #662)
 - **perf** Leuchtrahmen im Eingabefeld pausiert beim Einklappen, außerhalb des Sichtbereichs oder ohne Fokus und hält die eingestellte Bildrate zur GPU-Entlastung ein (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

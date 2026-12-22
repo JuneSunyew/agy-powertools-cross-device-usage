@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createQuotaTracker } from '../lib/quota.mjs';
 
-const RATES = [{ model: 'gemini-4-neon', input: 2, output: 12, cache: 0.2 }];
+const RATES = [{ model: 'gemini-neon', input: 2, output: 12, cache: 0.2 }];
 
 function mkReq(id, ts, inputTokens = 1_000_000) {
   // Cost = 1M * $2/M + 50k * $12/M = $2.60; total tokens = 1,050,000

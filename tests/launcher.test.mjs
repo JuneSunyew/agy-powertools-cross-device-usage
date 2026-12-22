@@ -1008,6 +1008,22 @@ test('macOS desktop ancestor lookup follows parents and fails closed', () => {
   assert.equal(hasMacDesktopAncestor({ parentPid: 10, runPs: () => ({ status: null, error: new Error('timeout'), stdout }) }), false);
 });
 
+test('macOS desktop ancestor lookup checks the bundle identifier of a renamed app', () => {
+  const home = mkdtempSync(join(tmpdir(), 'agy-mac-ancestor-'));
+  try {
+    const app = join(home, '自定义客户端.app');
+    mkdirSync(join(app, 'Contents'), { recursive: true });
+    const stdout = `1 ${app.replaceAll('\\', '/')}/Contents/MacOS/Antigravity`;
+    const runPs = () => ({ status: 0, stdout });
+    for (const [id, expected] of [['com.google.antigravity', true], ['com.other.app', false]]) {
+      writeFileSync(join(app, 'Contents', 'Info.plist'), `<key>CFBundleIdentifier</key><string>${id}</string>`);
+      assert.equal(hasMacDesktopAncestor({ parentPid: 10, runPs }), expected);
+    }
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test('scheduleRelaunchWithDebugPort reads saved proxy settings across platforms without creating shortcuts', () => {
   const root = mkdtempSync(join(tmpdir(), 'agy-relaunch-proxy-'));
   try {
@@ -2723,6 +2739,50 @@ test('Issue #141: proxy auto-relaunch circuit breaker self-heals from legacy dea
     });
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('macOS resolvers identify renamed apps by bundle identifier and skip nested Frameworks apps', () => {
+  const home = mkdtempSync(join(tmpdir(), 'agy-mac-renamed-'));
+  try {
+    const plist = '<key>CFBundleIdentifier</key>\n<string>com.google.antigravity</string>';
+    for (const name of ['CustomClient.app', '自定义客户端.app']) {
+      const app = join(home, name);
+      const helper = join(app, 'Contents', 'Frameworks', 'Antigravity Helper.app');
+      const plugin = join(app, 'Contents', 'Frameworks', 'Plugin.app');
+      for (const bundle of [app, helper, plugin]) {
+        mkdirSync(join(bundle, 'Contents'), { recursive: true });
+        writeFileSync(join(bundle, 'Contents', 'Info.plist'), plist);
+      }
+      const agent = join(app, 'Contents', 'Resources', 'bin', 'language_server');
+      for (const seed of [
+        { env: { ANTIGRAVITY_AGENTAPI_EXE: agent }, execPath: '' },
+        { env: {}, execPath: join(helper, 'Contents', 'MacOS', 'Antigravity Helper') },
+        { env: {}, execPath: join(plugin, 'Contents', 'MacOS', 'Plugin') }
+      ]) {
+        assert.equal(resolveMacSourceApp({ home, sandbox: true, ...seed }), app);
+        assert.equal(resolveAntigravityExecutable({ platform: 'darwin', home, ...seed }), app);
+      }
+    }
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('macOS resolvers reject renamed apps with a missing or unrelated bundle identifier', () => {
+  const home = mkdtempSync(join(tmpdir(), 'agy-mac-unrelated-'));
+  try {
+    const app = join(home, 'CustomClient.app');
+    mkdirSync(join(app, 'Contents'), { recursive: true });
+    const execPath = join(app, 'Contents', 'MacOS', 'Antigravity');
+    const exists = candidate => candidate === app;
+    for (const id of ['', 'com.other.app', 'com.google.antigravity.beta']) {
+      if (id) writeFileSync(join(app, 'Contents', 'Info.plist'), `<key>CFBundleIdentifier</key><string>${id}</string>`);
+      assert.equal(resolveMacSourceApp({ home, sandbox: true, env: {}, execPath }), '');
+      assert.equal(resolveAntigravityExecutable({ platform: 'darwin', home, env: {}, execPath, exists }), '');
+    }
+  } finally {
+    rmSync(home, { recursive: true, force: true });
   }
 });
 

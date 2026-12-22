@@ -47,23 +47,23 @@ test('decodeGeneration reads responseModel/responseModelFull/apiProvider/service
   const chat = Buffer.concat([
     fieldVarint(3, 1535),
     fieldBytes(4, usage),
-    fieldBytes(19, 'gemini-4-neon-a'),
+    fieldBytes(19, 'gemini-neon-a'),
     fieldBytes(21, 'Gemini 4 Neon (XHigh)'),
-    fieldBytes(22, 'models/gemini-4-neon-a-20261204')
+    fieldBytes(22, 'models/gemini-neon-a-20261204')
   ]);
   const gen = Buffer.concat([fieldBytes(1, chat), fieldVarint(2, 3), fieldBytes(4, 'exec-1')]);
   const decoded = decodeGeneration(gen);
   assert.equal(decoded.modelName, 'Gemini 4 Neon (XHigh)');
-  assert.equal(decoded.responseModel, 'gemini-4-neon-a');
-  assert.equal(decoded.responseModelFull, 'models/gemini-4-neon-a-20261204');
+  assert.equal(decoded.responseModel, 'gemini-neon-a');
+  assert.equal(decoded.responseModelFull, 'models/gemini-neon-a-20261204');
   assert.equal(decoded.apiProvider, 26);
   assert.equal(decoded.serviceTier, 'priority');
   assert.equal(decoded.modelEnum, 1535);
 
   const enumCases = [
     [1318, 'Gemini 3.8 Flash (High)'],
-    [1527, 'Gemini 4 Hydrogen (Low)'],
-    [1531, 'Gemini 4 Hydrogen (XHigh)'],
+    [1527, 'Gemini Hydrogen (Low)'],
+    [1531, 'Gemini Hydrogen (XHigh)'],
     [1667, 'Orchestrator (Carbon)']
   ];
   for (const [enumId, expected] of enumCases) {
@@ -86,14 +86,14 @@ test('requestEvents conditionally attaches slim L1 fields and omits default apiP
       {
         index: 0, executionId: 'e1', stepIndices: [1], requestId: 'r-default',
         modelName: 'Gemini 4 Neon (XHigh)', modelEnum: 1535,
-        responseModel: 'gemini-4-neon', responseModelFull: '', apiProvider: 24, serviceTier: '',
+        responseModel: 'gemini-neon', responseModelFull: '', apiProvider: 24, serviceTier: '',
         inputTokens: 100, cacheReadTokens: 0, outputTokens: 20, thinkingTokens: 5, responseTokens: 15,
         retries: 0, retryErrors: [], error: ''
       },
       {
         index: 1, executionId: 'e2', stepIndices: [2], requestId: 'r-tiered',
         modelName: 'Gemini 4 Hydrogen (High)', modelEnum: 1530,
-        responseModel: 'gemini-4-hydrogen-tiered-high', responseModelFull: 'models/gemini-4-hydrogen-tiered-high',
+        responseModel: 'gemini-hydrogen-tiered-high', responseModelFull: 'models/gemini-hydrogen-tiered-high',
         apiProvider: 26, serviceTier: 'flex',
         inputTokens: 100, cacheReadTokens: 0, outputTokens: 20, thinkingTokens: 5, responseTokens: 15,
         retries: 0, retryErrors: [], error: ''
@@ -108,14 +108,14 @@ test('requestEvents conditionally attaches slim L1 fields and omits default apiP
     ]
   }, 'conv-1');
 
-  assert.equal(events[0].responseModel, 'gemini-4-neon');
+  assert.equal(events[0].responseModel, 'gemini-neon');
   assert.equal(Object.hasOwn(events[0], 'apiProvider'), false);
   assert.equal(Object.hasOwn(events[0], 'modelEnum'), false);
   assert.equal(Object.hasOwn(events[0], 'responseModelFull'), false);
   assert.equal(Object.hasOwn(events[0], 'serviceTier'), false);
 
-  assert.equal(events[1].responseModel, 'gemini-4-hydrogen-tiered-high');
-  assert.equal(events[1].responseModelFull, 'models/gemini-4-hydrogen-tiered-high');
+  assert.equal(events[1].responseModel, 'gemini-hydrogen-tiered-high');
+  assert.equal(events[1].responseModelFull, 'models/gemini-hydrogen-tiered-high');
   assert.equal(events[1].apiProvider, 26);
   assert.equal(events[1].serviceTier, 'flex');
   assert.equal(events[1].modelEnum, 1530);
@@ -125,7 +125,7 @@ test('requestEvents conditionally attaches slim L1 fields and omits default apiP
 });
 
 test('classifyModelRouting handles Claude effort suffixes, official aliases, variants, mismatches, and unknown empty streams', () => {
-  assert.equal(classifyModelRouting({ model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon' }).kind, 'matched');
+  assert.equal(classifyModelRouting({ model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon' }).kind, 'matched');
   assert.equal(classifyModelRouting({ model: 'Claude Opus 5.5 (Medium)', responseModel: 'claude-opus-5-5-medium' }).kind, 'matched');
   assert.equal(classifyModelRouting({ model: 'Orchestrator (Argon)', responseModel: 'gemini-pro-orchestrator-g1-pro' }).kind, 'matched');
   assert.equal(classifyModelRouting({ model: 'Orchestrator (Carbon)', responseModel: 'gemini-pro-orchestrator' }).kind, 'matched');
@@ -134,7 +134,7 @@ test('classifyModelRouting handles Claude effort suffixes, official aliases, var
   assert.equal(classifyModelRouting({ model: 'Gemini 4 Hydrogen (High)', modelEnum: 1669, responseModel: 'gemini-flash-worker-agy' }).kind, 'matched');
   assert.equal(classifyModelRouting({ model: 'Gemini 3.8 Flash (High)', responseModel: 'models/gemini-3-8-flash' }).kind, 'matched');
 
-  const neonA = classifyModelRouting({ model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a' });
+  const neonA = classifyModelRouting({ model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a' });
   assert.equal(neonA.kind, 'variant');
   assert.equal(neonA.badge, '-a');
 
@@ -142,11 +142,11 @@ test('classifyModelRouting handles Claude effort suffixes, official aliases, var
   assert.equal(flashN.kind, 'variant');
   assert.equal(flashN.badge, '-n');
 
-  const tiered = classifyModelRouting({ model: 'Gemini 4 Hydrogen (XHigh)', responseModel: 'gemini-4-hydrogen-tiered-xhigh' });
+  const tiered = classifyModelRouting({ model: 'Gemini 4 Hydrogen (XHigh)', responseModel: 'gemini-hydrogen-tiered-xhigh' });
   assert.equal(tiered.kind, 'variant');
   assert.equal(tiered.badge, 'tiered');
 
-  const trial = classifyModelRouting({ model: 'Gemini 4 Argon (Medium)', responseModel: 'gemini-4-argon-trial' });
+  const trial = classifyModelRouting({ model: 'Gemini 4 Argon (Medium)', responseModel: 'gemini-argon-trial' });
   assert.equal(trial.kind, 'variant');
   assert.equal(trial.badge, 'trial');
 
@@ -154,10 +154,24 @@ test('classifyModelRouting handles Claude effort suffixes, official aliases, var
   assert.equal(effortDiff.kind, 'variant');
   assert.equal(effortDiff.badge, '-low');
 
-  assert.equal(classifyModelRouting({ model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-hydrogen' }).kind, 'mismatch');
-  assert.equal(classifyModelRouting({ model: 'Claude Opus 5.5 (Medium)', responseModel: 'gemini-4-neon' }).kind, 'mismatch');
+  assert.equal(classifyModelRouting({ model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-hydrogen' }).kind, 'mismatch');
+  assert.equal(classifyModelRouting({ model: 'Claude Opus 5.5 (Medium)', responseModel: 'gemini-neon' }).kind, 'mismatch');
   assert.equal(classifyModelRouting({ model: 'Gemini 4 Neon (High)', responseModel: '' }).kind, 'unknown');
-  assert.equal(classifyModelRouting({ model: '', responseModel: 'gemini-4-neon' }).kind, 'unknown');
+  assert.equal(classifyModelRouting({ model: '', responseModel: 'gemini-neon' }).kind, 'unknown');
+
+  // Non-4 Gemini element display names map 1-to-1 to their same-family gemini-4-* responses without hiding cross-family fallbacks.
+  assert.equal(classifyModelRouting({ model: 'Gemini Helium (XHigh)', responseModel: 'gemini-helium' }).kind, 'matched');
+  assert.equal(classifyModelRouting({ model: 'Gemini Neon (XHigh)', responseModel: 'gemini-neon' }).kind, 'matched');
+  assert.equal(classifyModelRouting({ model: 'Gemini Carbon (High)', responseModel: 'gemini-carbon' }).kind, 'matched');
+  assert.equal(classifyModelRouting({ model: 'Gemini Hydrogen (High)', responseModel: 'gemini-hydrogen' }).kind, 'matched');
+  assert.equal(classifyModelRouting({ model: 'Gemini Argon (Medium)', responseModel: 'gemini-argon' }).kind, 'matched');
+  assert.equal(classifyModelRouting({ model: 'Gemini Hydrogen (Orchestrator)', responseModel: 'gemini-flash-worker-agy' }).kind, 'matched');
+  const neonControl = classifyModelRouting({ model: 'Gemini Neon (XHigh)', responseModel: 'gemini-neon-control' });
+  assert.equal(neonControl.kind, 'variant');
+  assert.equal(neonControl.badge, 'control');
+  assert.equal(classifyModelRouting({ model: 'Gemini Neon (XHigh)', responseModel: 'gemini-helium' }).kind, 'mismatch');
+  assert.equal(classifyModelRouting({ model: 'Gemini Neon (XHigh)', responseModel: 'gemini-carbon' }).kind, 'mismatch');
+  assert.equal(classifyModelRouting({ model: 'Gemini Helium (XHigh)', responseModel: 'gemini-neon-control' }).kind, 'mismatch');
 });
 
 test('annotateModelRoutingSwitches handles 1-2s polling lag tolerance and distinguishes same-account switches', () => {
@@ -170,21 +184,21 @@ test('annotateModelRoutingSwitches handles 1-2s polling lag tolerance and distin
   assert.deepEqual(switchTimestamps, [1_052_200]);
 
   const rows = [
-    { id: 'r1', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon', timestampMs: 1_040_000, accountEmail: 'a@example.com' },
+    { id: 'r1', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon', timestampMs: 1_040_000, accountEmail: 'a@example.com' },
     // Switched 2.2s BEFORE Powertools polled sinceMs (1_052_200), so accountEmail still reads old account.
-    { id: 'r2', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a', timestampMs: 1_050_000, accountEmail: 'a@example.com' },
+    { id: 'r2', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a', timestampMs: 1_050_000, accountEmail: 'a@example.com' },
     // Auxiliary compaction row ignored.
-    { id: 'cp', conversationId: 'c1', kind: 'compaction', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-hydrogen', timestampMs: 1_100_000 },
+    { id: 'cp', conversationId: 'c1', kind: 'compaction', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-hydrogen', timestampMs: 1_100_000 },
     // Same-account rollout switch well outside +-15s tolerance.
-    { id: 'r3', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon', timestampMs: 1_200_000, accountEmail: 'b@example.com' },
-    { id: 'r4', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a', timestampMs: 1_210_000, accountEmail: 'b@example.com' }
+    { id: 'r3', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon', timestampMs: 1_200_000, accountEmail: 'b@example.com' },
+    { id: 'r4', conversationId: 'c1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a', timestampMs: 1_210_000, accountEmail: 'b@example.com' }
   ];
 
   const byObjects = annotateModelRoutingSwitches(rows, { accountTimeline: timeline, switchToleranceMs: 15000 });
   const byTimestamps = annotateModelRoutingSwitches(rows, { accountTimeline: switchTimestamps, switchToleranceMs: 15000 });
   for (const map of [byObjects, byTimestamps]) {
-    assert.deepEqual(map.get('r2'), { from: 'gemini-4-neon', to: 'gemini-4-neon-a', nearAccountSwitch: true });
-    assert.deepEqual(map.get('r4'), { from: 'gemini-4-neon', to: 'gemini-4-neon-a', nearAccountSwitch: false });
+    assert.deepEqual(map.get('r2'), { from: 'gemini-neon', to: 'gemini-neon-a', nearAccountSwitch: true });
+    assert.deepEqual(map.get('r4'), { from: 'gemini-neon', to: 'gemini-neon-a', nearAccountSwitch: false });
     assert.equal(map.has('cp'), false);
     assert.equal(map.has('r1'), false);
   }
@@ -194,18 +208,18 @@ test('annotateModelRoutingSwitches handles 1-2s polling lag tolerance and distin
 
 test('summarizeResponseModels, summarizeSubagentSession, pricedSession, and usage-sync whitelist L1 fields safely', () => {
   const reqs = [
-    { id: '1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon', inputTokens: 10, outputTokens: 5, timestampMs: 1000 },
-    { id: '2', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a', inputTokens: 20, outputTokens: 10, timestampMs: 2000 }
+    { id: '1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon', inputTokens: 10, outputTokens: 5, timestampMs: 1000 },
+    { id: '2', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a', inputTokens: 20, outputTokens: 10, timestampMs: 2000 }
   ];
   const sum = summarizeResponseModels(reqs);
-  assert.equal(sum.latest, 'gemini-4-neon-a');
-  assert.deepEqual(sum.models, ['gemini-4-neon', 'gemini-4-neon-a']);
-  assert.deepEqual(sum.counts, [{ responseModel: 'gemini-4-neon', count: 1 }, { responseModel: 'gemini-4-neon-a', count: 1 }]);
+  assert.equal(sum.latest, 'gemini-neon-a');
+  assert.deepEqual(sum.models, ['gemini-neon', 'gemini-neon-a']);
+  assert.deepEqual(sum.counts, [{ responseModel: 'gemini-neon', count: 1 }, { responseModel: 'gemini-neon-a', count: 1 }]);
   assert.equal(sum.variantSwitched, true);
 
   const sub = summarizeSubagentSession({ conversationId: 'sub-1', modelName: 'Gemini 4 Neon (XHigh)', requests: reqs });
-  assert.equal(sub.responseModel, 'gemini-4-neon-a');
-  assert.deepEqual(sub.responseModels, ['gemini-4-neon', 'gemini-4-neon-a']);
+  assert.equal(sub.responseModel, 'gemini-neon-a');
+  assert.deepEqual(sub.responseModels, ['gemini-neon', 'gemini-neon-a']);
   assert.equal(sub.variantSwitched, true);
   assert.equal(sub.routingKind, 'variant');
   assert.equal(sub.routingBadge, '-a');
@@ -213,19 +227,19 @@ test('summarizeResponseModels, summarizeSubagentSession, pricedSession, and usag
   const singlePriced = pricedSession({ requests: reqs, turns: [] }, [], {});
   assert.deepEqual(singlePriced.modelBreakdown, []);
   const multiPriced = pricedSession({
-    requests: [...reqs, { id: '3', model: 'Gemini 4 Hydrogen (High)', responseModel: 'gemini-4-hydrogen-tiered-high', inputTokens: 10, outputTokens: 5, timestampMs: 3000 }],
+    requests: [...reqs, { id: '3', model: 'Gemini 4 Hydrogen (High)', responseModel: 'gemini-hydrogen-tiered-high', inputTokens: 10, outputTokens: 5, timestampMs: 3000 }],
     turns: []
   }, [], {});
   assert.equal(multiPriced.modelBreakdown.length, 2);
   const neonGroup = multiPriced.modelBreakdown.find(m => m.id === modelIdentity('Gemini 4 Neon (XHigh)').id);
-  assert.deepEqual(neonGroup.responseModels, ['gemini-4-neon', 'gemini-4-neon-a']);
+  assert.deepEqual(neonGroup.responseModels, ['gemini-neon', 'gemini-neon-a']);
 
   const now = Date.now();
   const raw = {
     id: 'sync-1', conversationId: 'conv-1', timestampMs: now - 1000,
     model: 'Gemini 4 Hydrogen (High)',
-    responseModel: 'gemini-4-hydrogen-tiered-high\u0007',
-    responseModelFull: 'models/gemini-4-hydrogen-tiered-high',
+    responseModel: 'gemini-hydrogen-tiered-high\u0007',
+    responseModelFull: 'models/gemini-hydrogen-tiered-high',
     serviceTier: 'priority',
     apiProvider: 26,
     modelEnum: 1530,
@@ -234,7 +248,7 @@ test('summarizeResponseModels, summarizeSubagentSession, pricedSession, and usag
     status: 'success', inputTokens: 10, outputTokens: 5
   };
   const prepared = preparePeerRequests([raw], { deviceId: 'd1', deviceName: 'dev', privacyMode: true, now })[0];
-  assert.equal(prepared.responseModel, 'gemini-4-hydrogen-tiered-high');
+  assert.equal(prepared.responseModel, 'gemini-hydrogen-tiered-high');
   assert.equal(prepared.apiProvider, 26);
   assert.equal(prepared.modelEnum, 1530);
   assert.equal(prepared.serviceTier, 'priority');
@@ -242,7 +256,7 @@ test('summarizeResponseModels, summarizeSubagentSession, pricedSession, and usag
   assert.equal(Object.hasOwn(prepared, 'mendelExperimentIds'), false);
 
   const sanitized = sanitizePeerRequest({ ...raw, apiProvider: 24 }, { deviceId: 'd1', deviceName: 'dev', privacyMode: true });
-  assert.equal(sanitized.responseModel, 'gemini-4-hydrogen-tiered-high');
+  assert.equal(sanitized.responseModel, 'gemini-hydrogen-tiered-high');
   assert.equal(Object.hasOwn(sanitized, 'apiProvider'), false);
   assert.equal(Object.hasOwn(sanitized, 'subagentType'), false);
   assert.equal(Object.hasOwn(sanitized, 'mendelExperimentIds'), false);
@@ -279,13 +293,13 @@ test('turnValueSig and stateValueSig include L1 responseModel fields so memo cac
   const turnSigMatch = uiSrc.match(/const turnValueSig = t =>[\s\S]*?\.compactionDurationMs\]\) : '';/);
   assert.ok(turnSigMatch, 'turnValueSig definition should exist');
   const turnValueSig = vm.runInNewContext(`(${turnSigMatch[0].replace(/^const turnValueSig = /, '').replace(/;$/, '')})`);
-  const baseTurn = { turnNumber: 1, modelName: 'Gemini 4 Neon (XHigh)', latestResponseModel: 'gemini-4-neon', responseModels: ['gemini-4-neon'], variantSwitched: false, routingKind: 'matched', routingBadge: '' };
-  assert.notEqual(turnValueSig(baseTurn), turnValueSig({ ...baseTurn, latestResponseModel: 'gemini-4-neon-a', responseModels: ['gemini-4-neon', 'gemini-4-neon-a'], variantSwitched: true, routingKind: 'variant', routingBadge: '-a' }));
+  const baseTurn = { turnNumber: 1, modelName: 'Gemini 4 Neon (XHigh)', latestResponseModel: 'gemini-neon', responseModels: ['gemini-neon'], variantSwitched: false, routingKind: 'matched', routingBadge: '' };
+  assert.notEqual(turnValueSig(baseTurn), turnValueSig({ ...baseTurn, latestResponseModel: 'gemini-neon-a', responseModels: ['gemini-neon', 'gemini-neon-a'], variantSwitched: true, routingKind: 'variant', routingBadge: '-a' }));
 
   const stateSigMatch = uiSrc.match(/const stateValueSig = r => \{[\s\S]*?\.join\('\|'\);\r?\n    \};/);
   assert.ok(stateSigMatch, 'stateValueSig definition should exist');
   const stateValueSig = vm.runInNewContext(`(() => { const turnValueSig = () => ''; ${stateSigMatch[0]} return stateValueSig; })()`);
-  const baseState = { conversationId: 'c1', modelName: 'Gemini 4 Neon (XHigh)', latestResponseModel: 'gemini-4-neon', responseModels: ['gemini-4-neon'], variantSwitched: false, modelBreakdown: [{ id: 'gemini-4-neon', responseModels: ['gemini-4-neon'] }] };
-  assert.notEqual(stateValueSig(baseState), stateValueSig({ ...baseState, latestResponseModel: 'gemini-4-neon-a' }));
-  assert.notEqual(stateValueSig(baseState), stateValueSig({ ...baseState, modelBreakdown: [{ id: 'gemini-4-neon', responseModels: ['gemini-4-neon', 'gemini-4-neon-a'] }] }));
+  const baseState = { conversationId: 'c1', modelName: 'Gemini 4 Neon (XHigh)', latestResponseModel: 'gemini-neon', responseModels: ['gemini-neon'], variantSwitched: false, modelBreakdown: [{ id: 'gemini-neon', responseModels: ['gemini-neon'] }] };
+  assert.notEqual(stateValueSig(baseState), stateValueSig({ ...baseState, latestResponseModel: 'gemini-neon-a' }));
+  assert.notEqual(stateValueSig(baseState), stateValueSig({ ...baseState, modelBreakdown: [{ id: 'gemini-neon', responseModels: ['gemini-neon', 'gemini-neon-a'] }] }));
 });

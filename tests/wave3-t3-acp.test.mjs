@@ -368,7 +368,7 @@ test('T3 ACP discovery deduplicates junctions/aliases, reads only offline token 
     // Matching account quota counts attributed T3 requests; other accounts remain isolated.
     const quotaDir = join(root, 'quota-state');
     const tracker = createQuotaTracker(quotaDir);
-    const rates = [{ model: 'gemini-4-neon', input: 2, output: 12, cache: 0.2 }];
+    const rates = [{ model: 'gemini-neon', input: 2, output: 12, cache: 0.2 }];
     const groups = [{ displayName: 'Gemini', buckets: [{ bucketId: 'gemini-5h', remainingFraction: 0.9, resetTimeMs: nowMs + 4 * 3600_000 }] }];
     const matchingQuota = tracker.observe(groups, dash.requests, rates, nowMs, 't3user@example.com', { includeCli: false, includeT3Acp: true });
     assert.equal(matchingQuota.estimates[0].observedRequests, 3, 'App + 2 attributed T3 requests must count for matching account');

@@ -542,7 +542,7 @@ test('end-to-end usageDashboard + quota.observe + usage-sync isolate multi-accou
 
   // Quota calibration for alice@example.com counts Desktop + T3 + Orca + Zed (4 requests),
   // strictly excluding Bob's OpenCode request and unattributed Conductor request!
-  const rates = [{ model: 'gemini-4-neon', input: 2, output: 12, cache: 0.2 }];
+  const rates = [{ model: 'gemini-neon', input: 2, output: 12, cache: 0.2 }];
   const groups = [
     {
       displayName: 'Gemini',

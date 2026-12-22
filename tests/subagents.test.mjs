@@ -23,8 +23,8 @@ test('shortSubagentModel, summarizeSubagentSession, and aggregateSubagentTotals 
   assert.equal(shortSubagentModel('未知模型'), '');
 
   const rates = [
-    { model: 'gemini-4-hydrogen', input: 0.5, output: 3, cache: 0.05 },
-    { model: 'gemini-4-neon', input: 3, output: 15, cache: 0.15 }
+    { model: 'gemini-hydrogen', input: 0.5, output: 3, cache: 0.05 },
+    { model: 'gemini-neon', input: 3, output: 15, cache: 0.15 }
   ];
   assert.ok(estimateRequestsCost([{ model: 'Gemini 4 Neon (High)', inputTokens: 1_000_000, cacheReadTokens: 0, outputTokens: 0 }], rates) === 3);
   assert.equal(estimateRequestsCost([], rates), 0);

@@ -1236,6 +1236,115 @@ test('Issue #671: refreshSidebarList falls back to localized/aside sidebar selec
   adapter.dispose();
 });
 
+test('Issue #800: sidebarProjectLimit re-applies on same value and retries with backoff when sidebar mounts after startup',async t=>{
+  const { JSDOM }=await import('jsdom');
+  const nativeClientCode=readFileSync(new URL('../lib/native-client.js',import.meta.url),'utf8');
+  const nativeFlat=args=>{
+    const out=[];
+    for(const g of args.groups){
+      out.push({type:'header',id:`header-${g.id}`,label:g.label});
+      const collapsed=args.onlyShowFirstFewConvos?.[g.id]??true;
+      const slice=collapsed?g.items.slice(0,6):g.items;
+      for(const it of slice)out.push({type:'row',id:it.cascadeId,cascadeId:it.cascadeId,isIndented:true,groupId:g.id});
+    }
+    return out;
+  };
+  const createHarness=()=>{
+    const { window }=new JSDOM('<div id="app"></div>');
+    t.after(()=>window.close());
+    const { document }=window;
+    let timerId=1;
+    const timers=new Map();
+    const clearedIds=[];
+    const context=vm.createContext({
+      document,
+      setTimeout(fn,ms){const id=timerId++;timers.set(id,{fn,ms});return id;},
+      clearTimeout(id){clearedIds.push(id);timers.delete(id);},
+      __agyNativeBindings:{names:{resolve:'sjc',segment:'Yyc',menu:'lHc',sidebarItems:'VWc'}},
+      VWc:nativeFlat
+    });
+    vm.runInContext(nativeClientCode,context);
+    let sidebarState={onlyShowFirstFewConvos:{p1:false},otherFlag:true};
+    let dispatchCount=0;
+    const mountSidebar=()=>{
+      const aside=document.createElement('aside');
+      aside.setAttribute('role','navigation');
+      aside.setAttribute('aria-label','Sidebar');
+      const listFiber={
+        memoizedState:{
+          memoizedState:sidebarState,
+          queue:{
+            dispatch(updater){
+              dispatchCount++;
+              sidebarState=typeof updater==='function'?updater(sidebarState):updater;
+              listFiber.memoizedState.memoizedState=sidebarState;
+            }
+          }
+        }
+      };
+      aside['__reactFiber$sb']=listFiber;
+      document.getElementById('app').appendChild(aside);
+    };
+    const groups=[{id:'p1',label:'Proj1',items:Array.from({length:5},(_,i)=>({cascadeId:`c${i}`}))}];
+    const call=()=>context.VWc({groups,groupBy:'project',onlyShowFirstFewConvos:{}});
+    return{
+      adapter:context.__agyNativeAdapter,
+      timers,
+      clearedIds,
+      mountSidebar,
+      call,
+      get dispatchCount(){return dispatchCount;},
+      get sidebarState(){return sidebarState;}
+    };
+  };
+
+  // Scenario 1: same-value setSidebarProjectLimit(1) re-applies immediately once sidebar mounts
+  const h1=createHarness();
+  h1.adapter.setEnabled(true);
+  h1.adapter.setSidebarProjectLimit(1);
+  assert.equal(h1.dispatchCount,0);
+  assert.equal(h1.timers.size,1);
+  h1.mountSidebar();
+  h1.adapter.setSidebarProjectLimit(1);
+  assert.equal(h1.dispatchCount,1);
+  assert.equal(h1.timers.size,0);
+  assert.equal(h1.call().filter(x=>x.type==='row').length,1);
+  assert.deepEqual(JSON.parse(JSON.stringify(h1.sidebarState)),{onlyShowFirstFewConvos:{p1:false},otherFlag:true});
+  h1.adapter.dispose();
+
+  // Scenario 2: backoff retry automatically refreshes after delayed mount and stops; dispose clears pending timers
+  const h2=createHarness();
+  h2.adapter.setEnabled(true);
+  h2.adapter.setSidebarProjectLimit(1);
+  assert.equal(h2.dispatchCount,0);
+  assert.equal(h2.timers.size,1);
+  // First retry runs before sidebar mounts -> schedules next backoff timer
+  const [firstId,firstTimer]=[...h2.timers.entries()][0];
+  h2.timers.delete(firstId);
+  firstTimer.fn();
+  assert.equal(h2.dispatchCount,0);
+  assert.equal(h2.timers.size,1);
+  // Sidebar mounts before second retry -> dispatches once, preserves manual expand state, stops retrying
+  h2.mountSidebar();
+  const [secondId,secondTimer]=[...h2.timers.entries()][0];
+  h2.timers.delete(secondId);
+  secondTimer.fn();
+  assert.equal(h2.dispatchCount,1);
+  assert.equal(h2.timers.size,0);
+  assert.deepEqual(JSON.parse(JSON.stringify(h2.sidebarState)),{onlyShowFirstFewConvos:{p1:false},otherFlag:true});
+  h2.adapter.dispose();
+
+  // Scenario 3: dispose clears pending un-fired retry timer
+  const h3=createHarness();
+  h3.adapter.setEnabled(true);
+  h3.adapter.setSidebarProjectLimit(2);
+  assert.equal(h3.timers.size,1);
+  const [pendingId]=[...h3.timers.keys()];
+  h3.adapter.dispose();
+  assert.equal(h3.timers.size,0);
+  assert.ok(h3.clearedIds.includes(pendingId));
+});
+
 test('composerCascadeId resolves nearest conversationId or effectiveCascadeId for side-question and split-pane composers',()=>{
   const context=vm.createContext({document:{querySelector:()=>null}});
   vm.runInContext(readFileSync(new URL('../lib/native-client.js',import.meta.url),'utf8'),context);
@@ -2373,7 +2482,7 @@ test('capabilities walks the React Fiber ancestor chain once per call', () => {
         email: 'dev@example.com',
         name: 'Dev',
         userTier: { id: 'pro', name: 'Pro' },
-        cascadeModelConfigData: { clientModelConfigs: [{ label: 'Gemini 4 Carbon', modelId: 'gemini-4-carbon' }] }
+        cascadeModelConfigData: { clientModelConfigs: [{ label: 'Gemini 4 Carbon', modelId: 'gemini-carbon' }] }
       }
     }),
     dispatch() {}
@@ -2731,4 +2840,309 @@ test('executionState ignores only generation errors known to precede the active 
   assert.equal(errorFor([1, 2]), 'HTTP 429');
   assert.equal(errorFor([]), 'HTTP 429');
   assert.equal(errorFor(undefined), 'HTTP 429');
+});
+
+test('executionState handles turnHasLiveStep, modifiedResponse, latestExecutorTerminationReason, and staleNotFullyIdle suppression', () => {
+  const summaries = {
+    'main-conv': {
+      status: 1,
+      notFullyIdle: true,
+      hasRunningSubagents: true,
+      latestExecutorTerminationReason: 4,
+      terminationReason: 0,
+      lastModifiedTime: { seconds: 1700001000 }
+    },
+    'sub-done': {
+      parentConversationId: 'main-conv',
+      status: 1,
+      terminationReason: 2,
+      lastModifiedTime: { seconds: 1700000800 }
+    },
+    'other-terminal': {
+      status: 1,
+      notFullyIdle: true,
+      latestExecutorTerminationReason: 2,
+      lastModifiedTime: { seconds: 1700001000 }
+    }
+  };
+  let agentState = {
+    conversationId: 'main-conv',
+    status: 1,
+    executorMetadata: { terminationReason: 0 },
+    turns: [{ startStepIndex: 0 }, { startStepIndex: 2 }],
+    trajectorySlice: {
+      stepsSlice: { startIndex: 0 },
+      stepsInSlice: [
+        { step: { case: 'userInput', value: {} }, status: 3 },
+        // Historical run_command in a prior turn (even if status=2) must not block staleNotFullyIdle.
+        { step: { case: 'runCommand', value: {} }, status: 2, metadata: { toolCall: { name: 'run_command' } } },
+        { step: { case: 'userInput', value: {} }, status: 3 },
+        // Completed tool step (status=3) in the current turn is not a live step.
+        { step: { case: 'runCommand', value: {} }, status: 3, metadata: { toolCall: { name: 'run_command' } } },
+        // Empty response with non-empty modifiedResponse still counts as a completed reply.
+        { step: { case: 'plannerResponse', value: { response: '', modifiedResponse: 'All done.' } }, status: 3 }
+      ]
+    }
+  };
+  const reduxStore = {
+    getState: () => ({ trajectorySummaries: { summaries } }),
+    dispatch() {}
+  };
+  const rootEl = {
+    '__reactFiber$stale': {
+      tag: 10,
+      type: {},
+      memoizedProps: { value: { store: reduxStore } },
+      return: {
+        tag: 10,
+        type: {},
+        memoizedProps: { value: { cascadeContext: { state: { agentStateProvider: { getState: () => agentState } } } } },
+        return: null
+      }
+    }
+  };
+  const context = vm.createContext({
+    location: { pathname: '/c/main-conv' },
+    document: { querySelector: () => rootEl, querySelectorAll: () => [rootEl] }
+  });
+  vm.runInContext(readFileSync(new URL('../lib/native-client.js', import.meta.url), 'utf8'), context);
+  const adapter = context.__agyNativeAdapter;
+
+  // 1. Completed turn with modifiedResponse and only done subagents suppresses stale notFullyIdle.
+  const suppressed = JSON.parse(JSON.stringify(adapter.executionState('main-conv')));
+  assert.equal(suppressed.staleNotFullyIdle, true);
+  assert.equal(suppressed.notFullyIdle, undefined);
+  assert.equal(suppressed.live.hasResponse, true);
+  assert.equal(suppressed.terminationReason, 4, 'Falls back from 0 to summary.latestExecutorTerminationReason');
+  assert.deepEqual([...adapter.runningConversationIds()], [], 'Suppresses staleNotFullyIdle and terminal latestExecutorTerminationReason');
+  assert.deepEqual(JSON.parse(JSON.stringify(adapter.runningConversations())), []);
+  assert.equal(adapter.activeChildStatusMap(['main-conv'], 'main-conv').has('main-conv'), false);
+
+  // 2. Non-zero executorMetadata.terminationReason takes precedence over summary fallback.
+  agentState = { ...agentState, executorMetadata: { terminationReason: 2 } };
+  assert.equal(adapter.executionState('main-conv').terminationReason, 2);
+
+  // 3. Whitespace-only modifiedResponse falls back to response text.
+  agentState = {
+    ...agentState,
+    executorMetadata: { terminationReason: 0 },
+    trajectorySlice: {
+      stepsSlice: { startIndex: 0 },
+      stepsInSlice: [
+        { step: { case: 'userInput', value: {} }, status: 3 },
+        { step: { case: 'plannerResponse', value: { response: 'Plain response', modifiedResponse: '   ' } }, status: 3 }
+      ]
+    },
+    turns: [{ startStepIndex: 0 }]
+  };
+  const fallbackResp = JSON.parse(JSON.stringify(adapter.executionState('main-conv')));
+  assert.equal(fallbackResp.live.hasResponse, true);
+  assert.equal(fallbackResp.staleNotFullyIdle, true);
+
+  // 4. Current-turn step with status=2 (RUNNING) blocks staleNotFullyIdle.
+  agentState = {
+    ...agentState,
+    trajectorySlice: {
+      stepsSlice: { startIndex: 0 },
+      stepsInSlice: [
+        { step: { case: 'userInput', value: {} }, status: 3 },
+        { step: { case: 'runCommand', value: {} }, status: 2, metadata: { toolCall: { name: 'run_command' } } },
+        { step: { case: 'plannerResponse', value: { response: 'Running command...' } }, status: 3 }
+      ]
+    }
+  };
+  const liveRunning = JSON.parse(JSON.stringify(adapter.executionState('main-conv')));
+  assert.equal(liveRunning.staleNotFullyIdle, undefined);
+  assert.equal(liveRunning.notFullyIdle, true);
+  assert.ok(adapter.runningConversationIds().includes('main-conv'));
+
+  // 5. Current-turn step with status=9 (WAITING) blocks staleNotFullyIdle.
+  agentState = {
+    ...agentState,
+    trajectorySlice: {
+      stepsSlice: { startIndex: 0 },
+      stepsInSlice: [
+        { step: { case: 'userInput', value: {} }, status: 3 },
+        { step: { case: 'runCommand', value: {} }, status: 9, metadata: { toolCall: { name: 'run_command' } } },
+        { step: { case: 'plannerResponse', value: { response: 'Waiting for approval' } }, status: 3 }
+      ]
+    }
+  };
+  const liveWaiting = JSON.parse(JSON.stringify(adapter.executionState('main-conv')));
+  assert.equal(liveWaiting.staleNotFullyIdle, undefined);
+  assert.equal(liveWaiting.notFullyIdle, true);
+  assert.equal(liveWaiting.live.waiting, true);
+});
+
+test('collectActiveChildren, runningConversationIds, and activeChildStatusMap filter single-level and nested zombie subagents without killing valid active tasks', () => {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const summaries = {
+    // Root with a single-level zombie (parent moved on by >= 60s) and a stale notFullyIdle flag
+    'root-single': {
+      status: 1,
+      notFullyIdle: false,
+      lastModifiedTime: { seconds: nowSec - 10 }
+    },
+    'sub-zombie-moved': {
+      parentConversationId: 'root-single',
+      nestingDepth: 1,
+      status: 1,
+      notFullyIdle: true,
+      lastModifiedTime: { seconds: nowSec - 120 }
+    },
+    // Root with a two-level nested zombie chain (both idle + notFullyIdle, finished close together while root moved on)
+    'root-nested-moved': {
+      status: 1,
+      notFullyIdle: false,
+      lastModifiedTime: { seconds: nowSec - 5 }
+    },
+    'sub-mid-moved': {
+      parentConversationId: 'root-nested-moved',
+      nestingDepth: 1,
+      status: 1,
+      notFullyIdle: true,
+      lastModifiedTime: { seconds: nowSec - 180 }
+    },
+    'sub-leaf-moved': {
+      parentConversationId: 'sub-mid-moved',
+      nestingDepth: 2,
+      status: 1,
+      notFullyIdle: true,
+      lastModifiedTime: { seconds: nowSec - 185 }
+    },
+    // Root with a two-level nested zombie chain via longIdle (>= 600s) even when root timestamp matches
+    'root-nested-long': {
+      status: 1,
+      notFullyIdle: false,
+      lastModifiedTime: { seconds: nowSec - 900 }
+    },
+    'sub-mid-long': {
+      parentConversationId: 'root-nested-long',
+      nestingDepth: 1,
+      status: 1,
+      notFullyIdle: true,
+      lastModifiedTime: { seconds: nowSec - 900 }
+    },
+    'sub-leaf-long': {
+      parentConversationId: 'sub-mid-long',
+      nestingDepth: 2,
+      status: 1,
+      notFullyIdle: true,
+      lastModifiedTime: { seconds: nowSec - 905 }
+    },
+    // Active two-level chain: leaf is genuinely running (status=2) -> must keep leaf, mid, and root active
+    'root-live-nested': {
+      status: 1,
+      notFullyIdle: false,
+      lastModifiedTime: { seconds: nowSec - 5 }
+    },
+    'sub-mid-live': {
+      parentConversationId: 'root-live-nested',
+      nestingDepth: 1,
+      status: 1,
+      notFullyIdle: true,
+      lastModifiedTime: { seconds: nowSec - 1200 }
+    },
+    'sub-leaf-live': {
+      parentConversationId: 'sub-mid-live',
+      nestingDepth: 2,
+      status: 2,
+      lastModifiedTime: { seconds: nowSec - 1200 }
+    },
+    // Fresh idle child with notFullyIdle below thresholds (< 60s behind parent, < 600s idle) must NOT be killed
+    'root-fresh': {
+      status: 1,
+      notFullyIdle: false,
+      lastModifiedTime: { seconds: nowSec - 10 }
+    },
+    'sub-fresh': {
+      parentConversationId: 'root-fresh',
+      nestingDepth: 1,
+      status: 1,
+      notFullyIdle: true,
+      lastModifiedTime: { seconds: nowSec - 35 }
+    },
+    // Missing or invalid timestamps must NOT cause false zombie pruning
+    'root-no-ts': {
+      status: 1,
+      notFullyIdle: false,
+      lastModifiedTime: { seconds: nowSec - 10 }
+    },
+    'sub-no-ts': {
+      parentConversationId: 'root-no-ts',
+      nestingDepth: 1,
+      status: 1,
+      notFullyIdle: true
+    },
+    'sub-bad-ts': {
+      parentConversationId: 'root-no-ts',
+      nestingDepth: 1,
+      status: 1,
+      notFullyIdle: true,
+      lastModifiedTime: { seconds: 'not-a-number' }
+    },
+    // Genuinely active top-level conversation must remain in runningConversationIds
+    'root-running': {
+      status: 2,
+      lastModifiedTime: { seconds: nowSec - 2 }
+    }
+  };
+
+  const reduxStore = {
+    getState: () => ({ trajectorySummaries: { summaries } }),
+    dispatch() {}
+  };
+  const rootEl = {
+    '__reactFiber$zombie': {
+      tag: 10,
+      type: {},
+      memoizedProps: { value: { store: reduxStore } },
+      return: null
+    }
+  };
+  const context = vm.createContext({
+    location: { pathname: '/c/root-single' },
+    document: { querySelector: () => rootEl, querySelectorAll: () => [] }
+  });
+  vm.runInContext(readFileSync(new URL('../lib/native-client.js', import.meta.url), 'utf8'), context);
+  const adapter = context.__agyNativeAdapter;
+
+  // Non-mock integration assertions on runningConversationIds()
+  const runningIds = new Set(adapter.runningConversationIds());
+  for (const zombieId of [
+    'sub-zombie-moved', 'root-single',
+    'sub-mid-moved', 'sub-leaf-moved', 'root-nested-moved',
+    'sub-mid-long', 'sub-leaf-long', 'root-nested-long'
+  ]) {
+    assert.equal(runningIds.has(zombieId), false, `runningConversationIds() must not leak zombie/idle ID ${zombieId}`);
+  }
+  for (const activeId of [
+    'root-running',
+    'sub-leaf-live', 'sub-mid-live', 'root-live-nested',
+    'sub-fresh', 'root-fresh',
+    'sub-no-ts', 'sub-bad-ts', 'root-no-ts'
+  ]) {
+    assert.equal(runningIds.has(activeId), true, `runningConversationIds() must preserve genuinely active ID ${activeId}`);
+  }
+
+  // Verify subagents() marks pruned zombies as 'done' and preserves valid active subagents
+  const nestedMovedSubs = Object.fromEntries(adapter.subagents('root-nested-moved').map(s => [s.id, s.status]));
+  assert.deepEqual(nestedMovedSubs, { 'sub-mid-moved': 'done', 'sub-leaf-moved': 'done' });
+  const nestedLongSubs = Object.fromEntries(adapter.subagents('root-nested-long').map(s => [s.id, s.status]));
+  assert.deepEqual(nestedLongSubs, { 'sub-mid-long': 'done', 'sub-leaf-long': 'done' });
+  const liveNestedSubs = Object.fromEntries(adapter.subagents('root-live-nested').map(s => [s.id, s.status]));
+  assert.deepEqual(liveNestedSubs, { 'sub-mid-live': 'running', 'sub-leaf-live': 'running' });
+
+  // Verify activeChildStatusMap() agrees with runningConversationIds()
+  const childMap = adapter.activeChildStatusMap(['root-single', 'root-nested-moved', 'root-live-nested'], 'root-single');
+  assert.equal(childMap.has('sub-zombie-moved'), false);
+  assert.equal(childMap.has('sub-mid-moved'), false);
+  assert.equal(childMap.has('sub-leaf-moved'), false);
+  assert.equal(childMap.has('sub-mid-long'), false);
+  assert.equal(childMap.has('sub-leaf-long'), false);
+  assert.equal(childMap.get('sub-leaf-live'), 'running');
+  assert.equal(childMap.get('sub-mid-live'), 'running');
+  assert.equal(childMap.get('root-running'), 'running');
+
+  adapter.dispose();
 });

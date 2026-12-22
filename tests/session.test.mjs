@@ -30,7 +30,7 @@ test('reads provider timings and actual context capacity from protobuf',()=>{
   const enumOnlyGen = bytes(1, concat(integer(3, 1532), bytes(4, concat(integer(2, 100), integer(3, 50)))));
   const gEnum = decodeGeneration(enumOnlyGen);
   assert.equal(gEnum.modelEnum, 1532);
-  assert.equal(gEnum.modelName, 'Gemini 4 Neon (High)');
+  assert.equal(gEnum.modelName, 'Gemini Neon (High)');
 });
 
 test('real database metrics, complete branch boundary, invalid IDs and transcript fallback',()=>{

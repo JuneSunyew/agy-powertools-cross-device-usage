@@ -2315,3 +2315,65 @@ test('Issue #534: an unreadable settings file never gets overwritten with defaul
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('sidebarHideLocalMachine defaults false, validates booleans, and stays portable across export/import and WebDAV', async t => {
+  const { portableSettings } = await import('../lib/webdav-snapshot.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'agy-settings-hide-local-machine-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = createSettingsStore(dir);
+  assert.equal(DEFAULT_SETTINGS.sidebarHideLocalMachine, false);
+  assert.equal(store.get().sidebarHideLocalMachine, false);
+  assert.equal(store.set({ sidebarHideLocalMachine: true }).sidebarHideLocalMachine, true);
+  assert.equal(createSettingsStore(dir).get().sidebarHideLocalMachine, true);
+  assert.throws(() => store.set({ sidebarHideLocalMachine: 'yes' }), /设置/);
+  const exported = exportSettingsPayload(store.get(), { pluginVersion: '2.20.9' });
+  assert.equal(exported.settings.sidebarHideLocalMachine, true);
+  const imported = sanitizeImportedSettings({
+    format: SETTINGS_EXPORT_FORMAT,
+    schemaVersion: SETTINGS_EXPORT_SCHEMA_VERSION,
+    settings: { sidebarHideLocalMachine: true }
+  });
+  assert.deepEqual(imported.patch, { sidebarHideLocalMachine: true });
+  assert.equal(portableSettings({ sidebarHideLocalMachine: true }, { strict: true }).sidebarHideLocalMachine, true);
+  assert.equal(store.reset().sidebarHideLocalMachine, false);
+});
+
+test('confirmArchive defaults false, validates booleans, and stays portable across export/import and WebDAV', async t => {
+  const { portableSettings } = await import('../lib/webdav-snapshot.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'agy-settings-confirm-archive-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = createSettingsStore(dir);
+  assert.equal(DEFAULT_SETTINGS.confirmArchive, false);
+  assert.equal(store.get().confirmArchive, false);
+  assert.equal(store.set({ confirmArchive: true }).confirmArchive, true);
+  assert.equal(createSettingsStore(dir).get().confirmArchive, true);
+  assert.throws(() => store.set({ confirmArchive: 'yes' }), /设置/);
+  const exported = exportSettingsPayload(store.get(), { pluginVersion: '2.20.11' });
+  assert.equal(exported.settings.confirmArchive, true);
+  const imported = sanitizeImportedSettings({
+    format: SETTINGS_EXPORT_FORMAT,
+    schemaVersion: SETTINGS_EXPORT_SCHEMA_VERSION,
+    settings: { confirmArchive: true }
+  });
+  assert.deepEqual(imported.patch, { confirmArchive: true });
+  assert.equal(portableSettings({ confirmArchive: true }, { strict: true }).confirmArchive, true);
+  assert.equal(store.reset().confirmArchive, false);
+});
+
+test('Issue #780: contextLimit supports 400000 (400K) preset across validation, persistence, export/import, and WebDAV', async t => {
+  const { portableSettings } = await import('../lib/webdav-snapshot.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'agy-settings-ctx-400k-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = createSettingsStore(dir);
+  assert.equal(store.set({ contextLimit: 400000 }).contextLimit, 400000);
+  assert.equal(createSettingsStore(dir).get().contextLimit, 400000);
+  const exported = exportSettingsPayload(store.get(), { pluginVersion: '2.20.14' });
+  assert.equal(exported.settings.contextLimit, 400000);
+  const imported = sanitizeImportedSettings({
+    format: SETTINGS_EXPORT_FORMAT,
+    schemaVersion: SETTINGS_EXPORT_SCHEMA_VERSION,
+    settings: { contextLimit: 400000 }
+  });
+  assert.deepEqual(imported.patch, { contextLimit: 400000 });
+  assert.equal(portableSettings({ contextLimit: 400000 }, { strict: true }).contextLimit, 400000);
+});

@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,85 @@ sh ./install.sh
 
 ## 更新日誌
 
+### v2.20.17
+
+**問題修復**
+- **overview** 修復重新整理帳號額度時概覽頁「本輪每週額度內用量」短暫閃動、在當天統計與整週統計之間來回切換的問題
+
+### v2.20.16
+
+**新功能**
+- **plugins** 社群伴生擴充目錄新增 Project Style（依專案自訂漸層色、圖示與未讀徽章，PR #791）與 Command Hang Guard（收緊背景命令通知逾時避免長時間靜默卡死，PR #808）
+
+**問題修復**
+- **settings** 將翻譯分組的「翻譯引擎」與「目標語言」統一移至頂部，移除三個子面板中的重複選擇器，並在非 AI 引擎下隱藏空的新對話標題子面板 (#807)
+- **quota** 修復上游每週額度重設時間輕微波動時誤算本輪每週額度起始時間的問題
+- **accounts** 支援 Antigravity 2.40 統一登入憑證檔案格式，修復新用戶端下的多帳號切換與 Remote-SSH 額度讀取 (#655)
+- **sidebar** 抑制已結束主對話與殘留子代理的執行中狀態，修復側邊欄流光與執行中徽章卡住的問題 (PR #792)
+- **sidebar** 啟動後若側邊欄較晚掛載則自動重試套用「每個專案最多顯示對話數」，修復重啟後數量限制未生效的問題 (#800, PR #804)
+- **providers** 將自訂供應商 API 金鑰長度上限從 512 提升至 8192 字元，略過損毀項目時輸出警告提示 (#801, PR #802)
+- **intent** 提高 Gemini 推理模型在輸入框意圖預測中的輸出上限，修復思考耗盡額度導致回傳空建議的問題 (#795, PR #796)
+- **macos** 透過應用程式識別碼辨識更名或重新打包的 Antigravity.app，不再僅依檔名比對 (PR #786)
+
+### v2.20.15
+
+**問題修復**
+- **codex** 修復 Codex 外部子智慧體修改檔案時面板顯示 `(+0 -0)` 的問題，改為從本機對話紀錄還原真實增刪行數與變更差異；無法取得行數時顯示操作類型，不再誤報 `(+0 -0)`
+
+<details>
+<summary>v2.20.14 / v2.20.0</summary>
+
+### v2.20.14
+
+**新功能**
+- **remote-control** 支援單視窗 Remote Control（`rc~`）對話的即時上下文佔用環、生成速度與首字延遲、概覽輪次明細、任務進度與子智慧體統計，無需額外設定 SSH (#777)
+- **subagents** 外部子智慧體在背景執行或等待回覆時，於輸入框頂部單行欄顯示狀態並支援一鍵檢視即時輸出，開啟輸入框流光時同步維持流光與等待提示色 (#772, #778)
+- **context** 在「上下文目標」預設設定與單對話切換欄新增 400K 檔位 (#780)
+- **providers** 支援 OpenCode Go 請求自動附帶隔離工作階段識別，避免服務商限流攔截 (#527, #783)
+
+**問題修復**
+- **remote-control** 修復 Remote Control（`rc~`）對話因包含波浪號導致側欄流光、輸入框流光、懸停預覽、預載、分支與草稿範圍失效的問題 (PR #776)
+- **sidebar** 最佳化側欄執行中流光與監控分組的繪製開銷與狀態快取，大幅降低背景持續重繪造成的 CPU 與 GPU 佔用 (#785)
+- **install** 修復 Windows 下使用者主目錄為指向中文等實際目錄的目錄聯接時安裝與應用內更新報錯的問題 (#779)
+- **wsl** 修復 WSL2 環境下 Windows 中文使用者名稱導致的除錯連接埠路徑解析失敗 (PR #781)
+- **i18n** 修正全部 13 種語言中「Message from parent agent」的靜態譯文，避免被誤譯 (#784)
+
+### v2.20.13
+
+**問題修復**
+- **models** 將舊版「Gemini 4 X」與新版「Gemini X」合併為同一模型統計、篩選與定價，避免概覽、請求事件與價格表出現重複模型項目 (#771, PR #775)
+
+### v2.20.12
+
+**新功能**
+- **sidebar** 新增封存對話與封存專案前的二次確認對話框選項（預設關閉），預設聚焦「取消」以防誤觸 (PR #768)
+- **plugins** 社群伴生擴充目錄新增 Delete Guard（Turbo 模式雙層防誤刪外掛，目前支援 Windows x64） (PR #773)
+
+**問題修復**
+- **pricing** 適配 Google AI Studio 價格頁面新版表格格式，修復穩定版點擊「重新整理價格」失敗的問題 (PR #765)
+- **webdav** 修復 WSL 環境下儲存 WebDAV 密碼無法呼叫 Windows 認證管理員的問題 (#767, PR #769)
+
+### v2.20.11
+
+**問題修復**
+- **pricing** 相容 Antigravity 2.42.0 去掉版本號 4 的 Gemini 模型顯示名，並內建 Gemini Helium 官方參考價格，修復費用顯示為空與額度預算無法計算的問題 (#763, PR #762)
+- **routing** 同步識別不含 4 的 Gemini 模型顯示名與對應的實際回傳模型，修復請求紀錄與單輪統計誤報「異族返回」的問題 (#761, PR #762)
+- **accounts** 無 4 版本號的 Gemini 模型同步接入免費帳號切號與可用模型能力判斷 (PR #762)
+- **hooks** 關閉外部子智能體時自動停用喚醒鉤子，避免一般 MCP 工具呼叫額外啟動背景程序 (#757)
+- **i18n** 相容 Antigravity 2.42.0 官方多語系下的「已處理 / 已執行」計時標籤與側欄「這台電腦 / 這部電腦」等本機後綴隱藏
+
+### v2.20.10
+
+**新功能**
+- **sidebar** 新增隱藏左側邊欄中「This computer / 本機」標籤後綴的開關（預設關閉），為本機專案標題留出更多顯示寬度 (PR #755)
+- **plugins** 社群伴生擴充目錄新增 Auto Skill（踩坑沉澱與漸進式 Skill 管理） (PR #727)
+
+**問題修復**
+- **linux** 適配 Antigravity 2.42.0 在 Linux 上將執行檔與桌面入口更名為 `antigravity-app` 的變更，修復更新後無法識別並啟動的問題 (#747, PR #754)
+- **preview** 修復 Office 文件預覽在文件屬性值中包含未跳脫 `>` 字元時解析失敗的問題 (PR #730)
+- **wsl** 修復 WSL 磁碟掛載路徑解析在磁碟機代號後缺少選項分隔符時的誤配問題 (PR #737)
+- **update** 修復版本號比較在遇到無效版本號時可能誤判新舊順序的問題 (PR #736)
+
 ### v2.20.9
 
 **新功能**
@@ -361,9 +440,6 @@ sh ./install.sh
 - **native** 適配 Antigravity 2.41.0 與 2.41.1，修復升級後懸浮提示與側欄對話清單入口失效、外掛介面無法載入的問題 (#648, #660, PR #651, PR #653)
 - **stability** 遇到版本不相容時停止背景反覆重裝介面指令碼，避免外掛介面無法載入後導致用戶端記憶體持續上升甚至崩潰 (#661, PR #662)
 - **perf** 輸入框流光邊框在面板收合、捲動移出視野或視窗失焦時暫停繪製，並依設定的動畫幀率限頻以降低 GPU 佔用 (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

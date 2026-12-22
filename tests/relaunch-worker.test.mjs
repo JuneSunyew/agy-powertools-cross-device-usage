@@ -1636,6 +1636,7 @@ test('Windows deferred switch verifies readback, clears only the pinned scope an
       listTargetPids: () => oldMain ? [98701] : [], listLanguageServerPids: () => [],
       gracefulClosePid: () => { oldMain = false; events.push('exit'); },
       listWriterPids: () => [],
+      clearDictation() {},
       vault: {
         backend: 'win32-credman',
         restoreToActive: () => {

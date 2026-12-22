@@ -10,7 +10,7 @@ import { nativeSource } from '../lib/native-host.mjs';
 const BASE = 1_796_300_000_000;
 const MINUTE = 60_000;
 const EMAIL = 'user@example.com';
-const RATES = [{ model: 'gemini-4-neon', input: 2, output: 12, cache: 0.2 }];
+const RATES = [{ model: 'gemini-neon', input: 2, output: 12, cache: 0.2 }];
 
 function request(timestampMs, isRemotePeer = false) {
   return {
@@ -564,4 +564,51 @@ test('Issue #617: idle quota.observe polls skip rewriting quota-samples.json and
   tracker.observe(droppedGroups, [...reqs, request(base + 250_000)], RATES, base + 260_000, EMAIL);
   assert.notEqual(statSync(samplesPath).mtimeMs, flushedSamplesMtime);
   assert.notEqual(statSync(snapshotsPath).mtimeMs, firstSnapshotsMtime);
+});
+
+test('weekly quota cycleStartMs ignores small same-cycle resetTimeMs drift without rebound while preserving real early resets', t => {
+  const HOUR = 3_600_000;
+  const DAY = 24 * HOUR;
+  const WEEK = 7 * DAY;
+  const dir = mkdtempSync(join(tmpdir(), 'agy-quota-weekly-drift-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const tracker = createQuotaTracker(dir);
+  const nominalStart = BASE;
+  const initialReset = nominalStart + WEEK;
+  const driftedReset = initialReset + 2 * MINUTE;
+  const earlyReqs = [1, 2, 3, 4, 5].map(i => request(nominalStart + i * HOUR));
+  const laterReqs = [1, 2].map(i => request(nominalStart + 2 * DAY + i * MINUTE));
+
+  tracker.observe(
+    [{ displayName: 'Gemini', buckets: [{ bucketId: 'gemini-weekly', window: 'weekly', remainingFraction: 0.56, resetTimeMs: initialReset }] }],
+    earlyReqs,
+    RATES,
+    nominalStart + 2 * DAY - 30 * MINUTE,
+    EMAIL
+  );
+  const afterDrift = tracker.observe(
+    [{ displayName: 'Gemini', buckets: [{ bucketId: 'gemini-weekly', window: 'weekly', remainingFraction: 0.55, resetTimeMs: driftedReset }] }],
+    [...earlyReqs, ...laterReqs],
+    RATES,
+    nominalStart + 2 * DAY + 10 * MINUTE,
+    EMAIL
+  ).estimates[0];
+
+  assert.equal(afterDrift.cycleStartMs, driftedReset - WEEK);
+  assert.equal(afterDrift.observedRequests, 7);
+  const samples = JSON.parse(readFileSync(join(dir, 'quota-samples.json'), 'utf8'));
+  assert.equal(samples.length, 1);
+  assert.equal(samples[0].resetTimeMs, driftedReset);
+
+  // Real quota rebound on a +2h weekly shift still clips at previous.lastAt
+  const reboundReset = driftedReset + 2 * HOUR;
+  const afterRebound = tracker.observe(
+    [{ displayName: 'Gemini', buckets: [{ bucketId: 'gemini-weekly', window: 'weekly', remainingFraction: 0.96, resetTimeMs: reboundReset }] }],
+    [...earlyReqs, ...laterReqs, request(nominalStart + 2 * DAY + 15 * MINUTE)],
+    RATES,
+    nominalStart + 2 * DAY + 20 * MINUTE,
+    EMAIL
+  ).estimates[0];
+  assert.equal(afterRebound.cycleStartMs, nominalStart + 2 * DAY + 10 * MINUTE);
+  assert.equal(afterRebound.observedRequests, 1);
 });

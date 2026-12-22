@@ -514,7 +514,7 @@ test('Orca ACP attributes local id_token_email into matching account quota witho
       assert.equal(evt.unattributedExternal, undefined);
     }
 
-    const rates = [{ model: 'gemini-4-neon', input: 2, output: 12, cache: 0.2 }];
+    const rates = [{ model: 'gemini-neon', input: 2, output: 12, cache: 0.2 }];
     const groups = [{ displayName: 'Gemini', buckets: [{ bucketId: 'gemini-5h', remainingFraction: 0.9, resetTimeMs: nowMs + 4 * 3600_000 }] }];
 
     const matchTracker = createQuotaTracker(join(root, 'quota-orca-match'));

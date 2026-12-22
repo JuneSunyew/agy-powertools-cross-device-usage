@@ -137,6 +137,43 @@ test('createWslCdpBridge multiplexes HTTP and concurrent TCP streams over stdio 
   }
 });
 
+test('WSL2 restores wrapped unified tokens and reverts slot and flag on scope failure', t => {
+  const home = mkdtempSync(join(tmpdir(), 'agy-wsl-rollback-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const legacy = join(home, '.gemini', 'jetski-standalone-oauth-token');
+  const scope = join(home, '.config', 'antigravity', 'credential-user-scope');
+  const unified = `${legacy}-unified`;
+  const flag = `${unified}-session`;
+  mkdirSync(join(home, '.gemini'));
+  mkdirSync(join(home, '.config', 'antigravity'), { recursive: true });
+  writeFileSync(legacy, 'original');
+  writeFileSync(unified, 'prior');
+  writeFileSync(scope, 'old-scope');
+  const wrapped = `go-keyring-base64:${Buffer.from('{"unified":true,"id_token_email":"new@example.com"}').toString('base64')}`;
+  const data = Buffer.from(JSON.stringify({ v: 1, token: Buffer.from(wrapped).toString('base64'), scope: Buffer.from('next').toString('base64') })).toString('base64');
+  let fail = scope;
+  const vault = createCredentialVault({ platform: 'linux', home, env: {}, wsl: true, wslDistro: 'Ubuntu',
+    runSpawn() { return { status: 0, stdout: JSON.stringify({ ok: true, exists: true, data }) }; },
+    writeSecure(path, buf) {
+      if (path === fail) throw new Error('injected write failure');
+      writeFileSync(path, buf);
+    }
+  });
+  for (fail of [scope, flag]) {
+    assert.equal(vault.restoreToActive('new').rolledBack, true);
+    assert.equal(readFileSync(legacy, 'utf8'), 'original');
+    assert.equal(readFileSync(unified, 'utf8'), 'prior');
+    assert.equal(readFileSync(scope, 'utf8'), 'old-scope');
+    assert.equal(existsSync(flag), false);
+  }
+  fail = '';
+  assert.equal(vault.restoreToActive('new').ok, true);
+  assert.equal(readFileSync(unified, 'utf8'), wrapped);
+  assert.equal(readFileSync(scope, 'utf8'), 'next');
+  assert.equal(existsSync(flag), true);
+  assert.equal(existsSync(legacy), false);
+});
+
 test('WSL2 hybrid credential vault pairs file active state with isolated Windows Credential Manager backup slots', () => {
   const dir = mkdtempSync(join(tmpdir(), 'agy-wsl-vault-'));
   try {
@@ -707,6 +744,49 @@ test('Issue #518: WSL2 with appendWindowsPath = false resolves cmd.exe, where.ex
     }
   });
   assert.equal(nodeRt.command, '/win/c/Program Files/nodejs/node.exe');
+});
+
+test('WSL2: resolveWindowsEnvVar uses cmd.exe /u with utf16le encoding for non-ASCII usernames', () => {
+  const linuxOnlyEnv = { PATH: '/usr/local/bin:/usr/bin:/bin', WSL_DISTRO_NAME: 'Ubuntu-24.04' };
+  const customMounts = [
+    'none / ext4 rw 0 0',
+    'drvfs /mnt/c 9p rw,noatime,aname=drvfs;path=C:\\134;uid=1000 0 0'
+  ].join('\n');
+  const unicodeUserPath = 'C:\\Users\\测试用户\\AppData\\Roaming';
+  const expectedWslPath = '/mnt/c/Users/测试用户/AppData/Roaming';
+  const present = new Set([
+    '/mnt/c/Windows/System32',
+    '/mnt/c/Windows/System32/cmd.exe',
+    expectedWslPath,
+    `${expectedWslPath}/Antigravity/DevToolsActivePort`
+  ]);
+  const calls = [];
+  const resolvedWin = resolveWindowsEnvVar('APPDATA', {
+    env: linuxOnlyEnv,
+    exists: p => present.has(p),
+    readProcMounts: () => customMounts,
+    runSpawn: (cmd, args, opts) => {
+      calls.push({ cmd, args, encoding: opts?.encoding });
+      assert.ok(args.includes('/u'));
+      assert.equal(opts?.encoding, 'utf16le');
+      return { status: 0, stdout: `${unicodeUserPath}\r\n` };
+    }
+  });
+  assert.equal(resolvedWin, unicodeUserPath);
+  assert.equal(calls.length, 1);
+
+  // If converted path does not exist (e.g. garbled output), fall back to scanning Users/*/AppData/Roaming/Antigravity/DevToolsActivePort
+  const fallbackPosix = resolveWslWindowsAppData({
+    env: linuxOnlyEnv,
+    exists: p => present.has(p),
+    readDir: dir => (dir === '/mnt/c/Users' ? ['Default', 'Public', '测试用户'] : []),
+    readProcMounts: () => customMounts,
+    runSpawn: cmd => {
+      if (cmd.endsWith('cmd.exe')) return { status: 0, stdout: 'C:\\Users\\garbled\\AppData\\Roaming\r\n' };
+      return { status: 1, stdout: '' };
+    }
+  });
+  assert.equal(fallbackPosix, expectedWslPath);
 });
 
 test('WSL conversion preserves UNC names and distinguishes drive roots from unmapped Linux paths', () => {

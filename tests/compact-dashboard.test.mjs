@@ -13,13 +13,13 @@ test('encodeCompactRows and decodeCompactRows round-trip all JSON value types lo
 
   const rows = [
     {
-      id: 'req-1', conversationId: 'conv-a', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a',
+      id: 'req-1', conversationId: 'conv-a', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a',
       source: 'app', status: 'success', role: '', error: '', retries: 0, retryErrors: [],
       inputTokens: 1200, cacheReadTokens: 8000, outputTokens: 320, ttftMs: 1400, streamingMs: 2100,
       tps: 152.4, tpsMode: 'stream', accountEmail: 'user@example.com', costUsd: 0.042, isRemotePeer: false
     },
     {
-      id: 'req-2', conversationId: 'conv-a', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a',
+      id: 'req-2', conversationId: 'conv-a', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a',
       source: 'app', status: 'success', role: '', error: '', retries: 0, retryErrors: [],
       inputTokens: 900, cacheReadTokens: 9100, outputTokens: 180, ttftMs: null, streamingMs: null,
       tps: null, tpsMode: null, accountEmail: 'user@example.com', costUsd: null
@@ -57,7 +57,7 @@ test('encodeCompactRows significantly shrinks repetitive dashboard datasets and 
     projectName: `project-${i % 5}`,
     projectPath: `/workspace/long/project/directory/path/repo-${i % 5}`,
     model: i % 3 === 0 ? 'Gemini 4 Neon (XHigh)' : 'Gemini 4 Hydrogen (High)',
-    responseModel: i % 3 === 0 ? 'gemini-4-neon-a' : 'gemini-4-hydrogen',
+    responseModel: i % 3 === 0 ? 'gemini-neon-a' : 'gemini-hydrogen',
     source: 'app',
     role: '',
     status: i % 50 === 0 ? 'error' : 'success',
@@ -100,7 +100,7 @@ test('dashboard RPC negotiates compactRows cleanly, preserves legacy plain rows,
   const sampleCount = COMPACT_DASHBOARD_MIN_ROWS + 4;
   const requests = Array.from({ length: sampleCount }, (_, i) => ({
     id: `req-${i}`, conversationId: `conv-${i % 4}`, model: 'Gemini 4 Neon (XHigh)',
-    responseModel: 'gemini-4-neon-a', timestampMs: 1_796_000_000_000 + i * 100,
+    responseModel: 'gemini-neon-a', timestampMs: 1_796_000_000_000 + i * 100,
     status: 'success', inputTokens: 100, cacheReadTokens: 400, outputTokens: 50,
     thinkingTokens: 20, responseTokens: 30, retries: 0, retryErrors: []
   }));
@@ -187,7 +187,7 @@ test('native-ui loadDashboard sends compactRows when codec is present, unpacks c
   };
   let env;
   const dashReqs = [];
-  const sampleReqs = [{ id: 'c-1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-4-neon-a', status: 'success', retryErrors: [] }];
+  const sampleReqs = [{ id: 'c-1', model: 'Gemini 4 Neon (XHigh)', responseModel: 'gemini-neon-a', status: 'success', retryErrors: [] }];
   const sampleErrs = [{ id: 'e-1', model: 'Gemini 4 Neon (XHigh)', status: 'error', error: 'boom', retryErrors: [] }];
   const ctx = vm.createContext({
     document, location: { pathname: '/' }, AbortController,
@@ -255,5 +255,5 @@ test('decodeCompactRows avoids property deletion so decoded rows keep V8 fast pr
   const first = modelIdentity('Gemini 4 Neon (Extra High)');
   first.id = 'mutated';
   first.effort = 'mutated';
-  assert.deepEqual(modelIdentity('Gemini 4 Neon (Extra High)'), { id: 'gemini-4-neon', effort: 'xhigh' });
+  assert.deepEqual(modelIdentity('Gemini 4 Neon (Extra High)'), { id: 'gemini-neon', effort: 'xhigh' });
 });

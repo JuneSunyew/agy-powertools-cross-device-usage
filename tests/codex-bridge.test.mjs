@@ -13,6 +13,7 @@ import {
   clearCodexCaches,
   createCodexQuotaReader,
   parseCodexRolloutQuota,
+  parseRolloutFileChangesChunk,
   CODEX_BINARY_CACHE_TTL_MS,
   CODEX_MODELS_CACHE_TTL_MS,
   detectCodexBinary,
@@ -2276,6 +2277,242 @@ test('runCodexExec speedTps excludes startup latency and unioned parallel local 
     assert.equal(res.ok, true);
     assert.equal(res.durationMs, 2500);
     assert.equal(res.speedTps, 120);
+  } finally {
+    tmp.clean();
+  }
+});
+
+test('codex-bridge recovers real file_change line counts and diffs from rollout JSONL (FIFO, late-flush, resume-isolated) and never fabricates (+0 -0)', async () => {
+  const tmp = makeTempDir('agy-codex-filechange-');
+  try {
+    const cwd = join(tmp.dir, 'repo');
+    const codexHome = join(tmp.dir, 'codex-home');
+    const dayDir = join(codexHome, 'sessions', '2026', '12', '21');
+    mkdirSync(cwd, { recursive: true });
+    mkdirSync(dayDir, { recursive: true });
+    const fakeBin = join(tmp.dir, 'codex');
+    writeFileSync(fakeBin, '');
+
+    // 0. Direct parser check: unified_diff with deleted "--flag" inside @@ hunk, add/delete content, and apply_patch fallback
+    const absInc = join(cwd, 'src', 'DijunStorePayBio.inc');
+    const parsedDirect = parseRolloutFileChangesChunk([
+      JSON.stringify({
+        type: 'event_msg',
+        payload: {
+          type: 'item_completed',
+          item: {
+            type: 'FileChange',
+            id: 'fc-direct-1',
+            changes: {
+              [absInc]: {
+                type: 'update',
+                unified_diff: '--- a/src/DijunStorePayBio.inc\n+++ b/src/DijunStorePayBio.inc\n@@ -10,3 +10,4 @@\n context\n---legacy-flag\n-oldLine\n+newLine1\n+newLine2\n+---divider\n'
+              },
+              [join(cwd, 'src', 'added.txt')]: {
+                type: 'add',
+                content: 'alpha\nbeta\ngamma\n'
+              },
+              [join(cwd, 'src', 'removed.txt')]: {
+                type: 'delete',
+                content: 'dead1\ndead2\n'
+              }
+            }
+          }
+        }
+      }),
+      JSON.stringify({
+        type: 'response_item',
+        payload: {
+          type: 'custom_tool_call',
+          call_id: 'call_patch_only',
+          name: 'apply_patch',
+          input: '*** Begin Patch\n*** Update File: src/fallback.js\n@@\n-before\n+after1\n+after2\n*** End Patch'
+        }
+      })
+    ].join('\n'), cwd);
+    assert.equal(parsedDirect.fileChangeEntries.length, 3);
+    assert.equal(parsedDirect.fileChangeEntries[0].added, 3);
+    assert.equal(parsedDirect.fileChangeEntries[0].removed, 2, 'deleted --legacy-flag inside hunk must count as removed');
+    assert.equal(parsedDirect.fileChangeEntries[1].added, 3);
+    assert.equal(parsedDirect.fileChangeEntries[1].removed, 0);
+    assert.match(parsedDirect.fileChangeEntries[1].diff, /\+alpha\n\+beta\n\+gamma/);
+    assert.equal(parsedDirect.fileChangeEntries[2].added, 0);
+    assert.equal(parsedDirect.fileChangeEntries[2].removed, 2);
+    assert.equal(parsedDirect.applyPatchEntries.length, 1);
+    assert.equal(parsedDirect.applyPatchEntries[0].added, 2);
+    assert.equal(parsedDirect.applyPatchEntries[0].removed, 1);
+
+    // 1. Live run: stdout omits diff/added/removed; rollout writes FileChange (first immediately, second late before close)
+    //    AND duplicates apply_patch + FileChange for the same call_id (must not double-queue!)
+    const tid1 = '019f0000-0000-7000-8000-000000000772';
+    const rollout1 = join(dayDir, `rollout-2026-12-21T16-00-00-${tid1}.jsonl`);
+    const updates1 = [];
+    const spawn1 = () => {
+      const child = new EventEmitter();
+      child.stdout = new PassThrough();
+      child.stderr = new PassThrough();
+      child.stdin = new PassThrough();
+      child.exitCode = null;
+      child.signalCode = null;
+      child.killed = false;
+      child.kill = () => { child.killed = true; };
+      child.stdin.end = (_data, _enc, cb) => {
+        if (typeof cb === 'function') cb(null);
+        setImmediate(() => {
+          child.stdout.write(JSON.stringify({ type: 'thread.started', thread_id: tid1 }) + '\n');
+          // Rollout already has Edit #1 (both custom_tool_call apply_patch + FileChange with same id)
+          writeFileSync(rollout1, [
+            JSON.stringify({
+              type: 'response_item',
+              payload: {
+                type: 'custom_tool_call',
+                call_id: 'call_edit_1',
+                name: 'apply_patch',
+                input: '*** Begin Patch\n*** Update File: src/DijunStorePayBio.inc\n@@\n-a\n+b\n+c\n*** End Patch'
+              }
+            }),
+            JSON.stringify({
+              type: 'event_msg',
+              payload: {
+                type: 'item_completed',
+                item: {
+                  type: 'FileChange',
+                  id: 'call_edit_1',
+                  changes: {
+                    [absInc]: {
+                      type: 'update',
+                      unified_diff: '@@ -1,1 +1,2 @@\n-a\n+b\n+c\n'
+                    }
+                  }
+                }
+              }
+            })
+          ].join('\n') + '\n');
+
+          // Edit #1 arrives on stdout without diff/added/removed
+          child.stdout.write(JSON.stringify({
+            type: 'item.completed',
+            item: {
+              id: 'item_1',
+              type: 'file_change',
+              status: 'completed',
+              changes: [{ path: absInc, kind: 'update', added: null, removed: null }]
+            }
+          }) + '\n');
+
+          // Edit #2 to the SAME file arrives on stdout BEFORE rollout flushes it (tests late backfill + FIFO order!)
+          child.stdout.write(JSON.stringify({
+            type: 'item.completed',
+            item: {
+              id: 'item_2',
+              type: 'file_change',
+              status: 'completed',
+              changes: [{ path: absInc, kind: 'update' }]
+            }
+          }) + '\n');
+
+          // Now rollout flushes Edit #2 (without trailing newline to also verify eofFlush on close)
+          appendFileSync(rollout1, JSON.stringify({
+            type: 'event_msg',
+            payload: {
+              type: 'item_completed',
+              item: {
+                type: 'FileChange',
+                id: 'exec-edit-2',
+                changes: {
+                  [absInc]: {
+                    type: 'update',
+                    unified_diff: '@@ -5,0 +5,4 @@\n+line1\n+line2\n+line3\n+line4\n'
+                  }
+                }
+              }
+            }
+          }));
+
+          child.stdout.write(JSON.stringify({ type: 'item.completed', item: { id: 'a1', type: 'agent_message', text: 'Updated.' } }) + '\n');
+          child.stdout.end(JSON.stringify({ type: 'turn.completed', usage: { input_tokens: 100, output_tokens: 20 } }) + '\n');
+          child.exitCode = 0;
+          child.emit('close', 0, null);
+        });
+      };
+      return child;
+    };
+
+    const res1 = await runCodexExec({
+      binPath: fakeBin,
+      cwd,
+      prompt: 'update file',
+      codexHome,
+      home: tmp.dir,
+      spawnFn: spawn1,
+      onStepUpdate: u => updates1.push(u)
+    });
+    assert.equal(res1.ok, true);
+    const tc1 = res1.steps[0].toolCalls[0];
+    const tc2 = res1.steps[0].toolCalls[1];
+    assert.equal(tc1.added, 2);
+    assert.equal(tc1.removed, 1);
+    assert.equal(tc1.summary, 'src/DijunStorePayBio.inc (+2 -1)');
+    assert.match(tc1.output, /\+c/);
+    assert.equal(tc2.added, 4, 'late-flushed Edit #2 must backfill cleanly in FIFO order');
+    assert.equal(tc2.removed, 0);
+    assert.equal(tc2.summary, 'src/DijunStorePayBio.inc (+4 -0)');
+    assert.match(tc2.output, /\+line4/);
+    assert.equal(res1.totalAdded, 6);
+    assert.equal(res1.totalRemoved, 1);
+    assert.deepEqual(res1.touchedFiles, [{ path: 'src/DijunStorePayBio.inc', added: 6, removed: 1 }]);
+    // Ensure intermediate update for unresolved Edit #2 did NOT show misleading "(+0 -0)"
+    const midUpdate = updates1.find(u => u.steps[0]?.toolCalls?.length === 2 && u.steps[0].toolCalls[1].added === 0);
+    assert.ok(midUpdate, 'expected intermediate live update before Edit #2 rollout flushed');
+    assert.equal(midUpdate.steps[0].toolCalls[1].summary, 'src/DijunStorePayBio.inc (update)');
+    assert.equal(midUpdate.steps[0].toolCalls[1].summary.includes('+0 -0'), false);
+
+    // 2. Resumed turn: rollout already has Turn 1 edits; Turn 2 stdout has no new rollout diff -> must NOT steal Turn 1 diff and must NOT show (+0 -0)
+    const spawnResume = () => {
+      const child = new EventEmitter();
+      child.stdout = new PassThrough();
+      child.stderr = new PassThrough();
+      child.stdin = new PassThrough();
+      child.exitCode = null;
+      child.signalCode = null;
+      child.killed = false;
+      child.kill = () => { child.killed = true; };
+      child.stdin.end = (_data, _enc, cb) => {
+        if (typeof cb === 'function') cb(null);
+        setImmediate(() => {
+          child.stdout.write(JSON.stringify({
+            type: 'item.completed',
+            item: {
+              id: 'item_resume_1',
+              type: 'file_change',
+              status: 'completed',
+              changes: [{ path: absInc, kind: 'update' }]
+            }
+          }) + '\n');
+          child.stdout.end(JSON.stringify({ type: 'turn.completed', usage: { input_tokens: 50, output_tokens: 10 } }) + '\n');
+          child.exitCode = 0;
+          child.emit('close', 0, null);
+        });
+      };
+      return child;
+    };
+
+    const resResume = await runCodexExec({
+      binPath: fakeBin,
+      cwd,
+      prompt: 'resume update without rollout flush',
+      sessionId: tid1,
+      codexHome,
+      home: tmp.dir,
+      spawnFn: spawnResume
+    });
+    assert.equal(resResume.ok, true);
+    const tcResume = resResume.steps[0].toolCalls[0];
+    assert.equal(tcResume.added, 0);
+    assert.equal(tcResume.removed, 0);
+    assert.equal(tcResume.summary, 'src/DijunStorePayBio.inc (update)');
+    assert.equal(tcResume.output, 'src/DijunStorePayBio.inc (update)');
+    assert.equal(tcResume.summary.includes('+0 -0'), false);
   } finally {
     tmp.clean();
   }

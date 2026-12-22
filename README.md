@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,85 @@ sh ./install.sh
 
 ## 更新日志
 
+### v2.20.17
+
+**问题修复**
+- **overview** 修复刷新账号额度时概览页「本轮周限额内用量」短暂闪动、在当天统计与整周统计之间来回切换的问题
+
+### v2.20.16
+
+**新功能**
+- **plugins** 社区伴生扩展目录新增 Project Style（按项目自定义渐变色、图标与未读徽标，PR #791）与 Command Hang Guard（收紧后台命令通知超时防止长时间静默卡死，PR #808）
+
+**问题修复**
+- **settings** 将翻译分组的「翻译引擎」与「目标语言」统一提到顶部，移除三个子面板中的重复选择器，并在非 AI 引擎下隐藏空的新会话标题子面板 (#807)
+- **quota** 修复上游周限额重置时间轻微波动时误算本轮周限额起始时间的问题
+- **accounts** 适配 Antigravity 2.40 统一登录凭据文件格式，修复新客户端下的多账号切换与 Remote-SSH 额度读取 (#655)
+- **sidebar** 抑制已结束主会话与滞留子智能体的残留运行状态，修复侧栏流光与运行中徽标卡死的问题 (PR #792)
+- **sidebar** 启动后若侧栏稍晚挂载则自动重试应用「每个项目最多显示会话数」，修复重启后数量限制不生效的问题 (#800, PR #804)
+- **providers** 将自定义供应商 API Key 长度上限从 512 提升至 8192 字符，跳过损坏条目时输出告警提示 (#801, PR #802)
+- **intent** 提高 Gemini 推理模型在输入框意图预测中的输出上限，修复思考消耗完额度导致返回空建议的问题 (#795, PR #796)
+- **macos** 通过应用标识符识别改名或重打包的 Antigravity.app，不再仅按文件名匹配 (PR #786)
+
+### v2.20.15
+
+**问题修复**
+- **codex** 修复 Codex 外部子智能体修改文件时面板显示 `(+0 -0)` 的问题，改为从本地会话记录还原真实增删行数与改动差异；无法获取行数时显示操作类型，不再误报 `(+0 -0)`
+
+<details>
+<summary>v2.20.14 / v2.20.0</summary>
+
+### v2.20.14
+
+**新功能**
+- **remote-control** 支持单窗口 Remote Control（`rc~`）会话的实时上下文占用环、生成速度与首字耗时、概览轮次明细、任务进度和子智能体统计，无需额外配置 SSH (#777)
+- **subagents** 外部子智能体在后台运行或等待回复时，在输入框顶部单行栏展示状态并支持一键查看实时输出，开启输入框流光时同步保持流光与等待提示色 (#772, #778)
+- **context** 在「上下文目标」默认设置和单会话切换栏新增 400K 档位 (#780)
+- **providers** 支持 OpenCode Go 请求自动附带隔离会话标识，避免服务商限流拦截 (#527, #783)
+
+**问题修复**
+- **remote-control** 修复 Remote Control（`rc~`）会话因包含波浪号导致侧栏流光、输入框流光、悬停预览、预取、分支与草稿范围失效的问题 (PR #776)
+- **sidebar** 优化侧栏运行中流光与监控分组的渲染开销和状态缓存，大幅降低后台持续绘制造成的 CPU 与 GPU 占用 (#785)
+- **install** 修复 Windows 下用户主目录为指向中文等实际目录的目录联接时安装与应用内更新报错的问题 (#779)
+- **wsl** 修复 WSL2 环境下 Windows 中文用户名导致的调试端口路径解析失败 (PR #781)
+- **i18n** 修正全部 13 种语言中「Message from parent agent」的静态译文，避免被误译 (#784)
+
+### v2.20.13
+
+**问题修复**
+- **models** 将旧版「Gemini 4 X」与新版「Gemini X」合并为同一模型统计、筛选与定价，避免概览、请求事件和价格表出现重复模型条目 (#771, PR #775)
+
+### v2.20.12
+
+**新功能**
+- **sidebar** 新增归档会话与归档项目前的二次确认弹窗选项（默认关闭），默认聚焦「取消」以防误操作 (PR #768)
+- **plugins** 社区伴生扩展目录新增 Delete Guard（Turbo 模式双层防误删插件，当前支持 Windows x64） (PR #773)
+
+**问题修复**
+- **pricing** 适配 Google AI Studio 价格页面新版表格格式，修复正式版点击「刷新价格」失败的问题 (PR #765)
+- **webdav** 修复 WSL 环境下保存 WebDAV 密码无法调用 Windows 凭据管理器的问题 (#767, PR #769)
+
+### v2.20.11
+
+**问题修复**
+- **pricing** 兼容 Antigravity 2.42.0 去掉版本号 4 的 Gemini 模型展示名，并内置 Gemini Helium 官方参考价格，修复费用显示为空及额度预算无法计算的问题 (#763, PR #762)
+- **routing** 同步识别不含 4 的 Gemini 模型展示名与对应的实际返回模型，修复请求记录与单轮统计误报「异族返回」的问题 (#761, PR #762)
+- **accounts** 无 4 版本号的 Gemini 模型同步接入免费账号切号与可用模型能力判断 (PR #762)
+- **hooks** 关闭外部子智能体时自动停用唤醒钩子，避免普通 MCP 工具调用额外启动后台进程 (#757)
+- **i18n** 兼容 Antigravity 2.42.0 官方多语言下的「处理用时 / 已工作」计时标签与侧栏「此计算机 / 這台電腦」等本机后缀隐藏
+
+### v2.20.10
+
+**新功能**
+- **sidebar** 新增隐藏左侧边栏中「This computer / 本机」标签后缀的开关（默认关闭），为本地项目标题留出更多显示宽度 (PR #755)
+- **plugins** 社区伴生扩展目录新增 Auto Skill（踩坑沉淀与渐进式 Skill 管理） (PR #727)
+
+**问题修复**
+- **linux** 适配 Antigravity 2.42.0 在 Linux 上将可执行文件与桌面入口更名为 `antigravity-app` 的变更，修复更新后无法识别并启动的问题 (#747, PR #754)
+- **preview** 修复 Office 文档预览在文档属性值中包含未转义 `>` 字符时解析失败的问题 (PR #730)
+- **wsl** 修复 WSL 磁盘挂载路径解析在驱动器盘符后缺少选项分隔符时的误匹配问题 (PR #737)
+- **update** 修复版本号比较在遇到无效版本号时可能误判新旧顺序的问题 (PR #736)
+
 ### v2.20.9
 
 **新功能**
@@ -361,9 +440,6 @@ sh ./install.sh
 - **native** 适配 Antigravity 2.41.0 与 2.41.1，修复升级后悬浮提示与侧栏对话列表入口失效、插件界面无法加载的问题 (#648, #660, PR #651, PR #653)
 - **stability** 遇到版本不兼容时停止后台反复重装界面脚本，避免插件界面无法加载后导致客户端内存持续上涨甚至崩溃 (#661, PR #662)
 - **perf** 输入框流光边框在面板收起、滚动移出视野或窗口失焦时暂停渲染，并按设定的动画帧率限频以降低 GPU 占用 (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 
