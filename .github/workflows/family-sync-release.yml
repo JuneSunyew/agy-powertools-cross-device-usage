@@ -50,7 +50,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/WhiteBr1ck/agy-powertools.git 2>/dev/null || true
-          git fetch upstream main --tags
+          git fetch --no-tags upstream main
 
           UPSTREAM_SHA=$(git rev-parse upstream/main)
           if git merge-base --is-ancestor "$UPSTREAM_SHA" HEAD; then
