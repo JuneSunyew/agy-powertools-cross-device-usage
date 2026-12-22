@@ -99,7 +99,7 @@ jobs:
           fi
 
       - name: Install dependencies and run tests
-        if: steps.sync.outputs.merged != 'conflict' && (steps.sync.outputs.merged == 'true' || steps.relcheck.outputs.exists == 'false' || (github.event_name == 'workflow_dispatch' && inputs.force_republish))
+        if: steps.sync.outputs.merged != 'conflict' && (steps.sync.outputs.merged == 'true' || steps.relcheck.outputs.exists == 'false' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.force_republish))
         run: |
           npm ci
           npm test
@@ -122,13 +122,13 @@ jobs:
           echo "push_failed=false" >> "$GITHUB_OUTPUT"
 
       - name: Build release artifacts
-        if: steps.sync.outputs.merged != 'conflict' && steps.push.outputs.push_failed != 'true' && (steps.relcheck.outputs.exists == 'false' || (github.event_name == 'workflow_dispatch' && inputs.force_republish))
+        if: steps.sync.outputs.merged != 'conflict' && steps.push.outputs.push_failed != 'true' && (steps.relcheck.outputs.exists == 'false' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.force_republish))
         run: |
           node scripts/build-release.mjs dist
           ls -lh dist
 
       - name: Publish GitHub Release for in-app one-click update
-        if: steps.sync.outputs.merged != 'conflict' && steps.push.outputs.push_failed != 'true' && (steps.relcheck.outputs.exists == 'false' || (github.event_name == 'workflow_dispatch' && inputs.force_republish))
+        if: steps.sync.outputs.merged != 'conflict' && steps.push.outputs.push_failed != 'true' && (steps.relcheck.outputs.exists == 'false' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.force_republish))
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

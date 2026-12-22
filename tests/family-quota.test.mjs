@@ -135,6 +135,41 @@ test('family quota: breaks down per-member synced shares and unsynced gap', () =
   }
 });
 
+test('family quota: sharedQuotaPool uses P80 upper-envelope to expose unsynced concurrent usage', () => {
+  const tmp = mkTempDir('agy-family-shared-env-');
+  try {
+    const rates = createPricingStore(tmp).get().rates;
+    const tracker = createQuotaTracker(tmp);
+    const t0 = 1_800_000_000_000;
+    const resetWk = t0 + 7 * 86400_000;
+    const mkWk = frac => [{ displayName: 'Gemini Models', buckets: [{ bucketId: 'gemini-weekly', window: 'weekly', remainingFraction: frac, resetTimeMs: resetWk }] }];
+    const reqs = [];
+    const addPeerAndLocal = (atMs, localUsd, peerUsd) => {
+      for (let i = 0; i < 3; i++) {
+        reqs.push(mkNeonReq(`l-${reqs.length}`, atMs + i * 1000, localUsd / 3, { deviceId: 'dev-me', deviceName: 'PC-ME', accountEmail: 'me@example.com' }));
+        reqs.push(mkNeonReq(`p-${reqs.length}`, atMs + i * 1000 + 200, peerUsd / 3, { deviceId: 'dev-a', deviceName: 'Arch-PC', accountEmail: 'a@example.com', isRemotePeer: true }));
+      }
+    };
+    // Clean window 1: $6 synced spend -> 3% drop ($200/100%)
+    addPeerAndLocal(t0 + 60_000, 3, 3);
+    tracker.observe(mkWk(0.97), reqs, rates, t0 + 20 * 60_000, 'me@example.com', { pricingMode: 'standard', sharedQuotaPool: true });
+    // Diluted window: $6 synced spend + $24 unsynced spend -> 15% drop ($40/100% raw step)
+    addPeerAndLocal(t0 + 25 * 60_000, 3, 3);
+    tracker.observe(mkWk(0.82), reqs, rates, t0 + 45 * 60_000, 'me@example.com', { pricingMode: 'standard', sharedQuotaPool: true });
+    // Clean window 2: $6 synced spend -> 3% drop ($200/100%)
+    addPeerAndLocal(t0 + 50 * 60_000, 3, 3);
+    const res = tracker.observe(mkWk(0.79), reqs, rates, t0 + 70 * 60_000, 'me@example.com', { pricingMode: 'standard', sharedQuotaPool: true });
+    const e = res.estimates[0];
+    assert.equal(e.estimateSource, 'envelope');
+    assert.ok(e.familyEstimateUsd >= 180 && e.familyEstimateUsd <= 210, `expected envelope ~$200, got ${e.familyEstimateUsd}`);
+    assert.ok(e.localUsedFraction >= 0.04 && e.localUsedFraction <= 0.055, `expected local ~4.5%, got ${e.localUsedFraction}`);
+    assert.ok(e.syncedPeersUsedFraction >= 0.04 && e.syncedPeersUsedFraction <= 0.055, `expected peer ~4.5%, got ${e.syncedPeersUsedFraction}`);
+    assert.ok(e.untrackedUsedFraction >= 0.10 && e.untrackedUsedFraction <= 0.135, `expected untracked ~12%, got ${e.untrackedUsedFraction}`);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('usage-sync: overwriting existing peer snapshot succeeds cleanly', async () => {
   const tmp = mkTempDir('agy-family-overwrite-');
   try {
