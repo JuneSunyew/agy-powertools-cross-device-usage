@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="Licence MIT" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.43%2B-0f172a" height="20" alt="Antigravity 2.33-2.43+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Plateforme" />
   </p>
@@ -318,10 +318,25 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 
 ## Historique des versions
 
+### v2.20.19
+
+**Corrections**
+- **translate** Correction de la retraduction complète des blocs de réflexion une fois la réflexion terminée. Les paragraphes déjà traduits sont conservés et seuls les manquants sont traduits (#822)
+- **remote-control** Correction de l'absence du contexte, de la vitesse et de l'utilisation dans les longues conversations Remote Control. Ils peuvent encore manquer dans les conversations extrêmement longues (PR #810)
+
+### v2.20.18
+
+**Corrections**
+- **compat** Prise en charge de la nouvelle structure des lignes de paramètres dans Antigravity 2.43.0, corrigeant le blocage de compatibilité qui empêchait le chargement du plugin après la mise à jour (#817, #819, PR #812)
+- **i18n** Compatibilité avec l'interface multilingue officielle d'Antigravity 2.42+ / 2.43.0 pour le style des groupes de la barre latérale, le menu contextuel, la copie de la réponse finale seule, l'état en direct et les libellés de durée en turc (PR #821)
+
 ### v2.20.17
 
 **Corrections**
 - **overview** Stabilisation de la fenêtre hebdomadaire active lors de l'actualisation du quota afin d'éviter le clignotement entre l'usage du jour et celui de la semaine sur la vue d'ensemble
+
+<details>
+<summary>v2.20.16 / v2.20.0</summary>
 
 ### v2.20.16
 
@@ -342,9 +357,6 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 
 **Corrections**
 - **codex** Correction de l’affichage `(+0 -0)` lors des modifications de fichiers par le sous-agent Codex en récupérant les vraies lignes ajoutées/supprimées et le diff depuis les journaux locaux, avec affichage du type d’opération en l’absence de comptage
-
-<details>
-<summary>v2.20.14 / v2.20.0</summary>
 
 ### v2.20.14
 

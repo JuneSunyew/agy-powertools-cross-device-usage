@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.43%2B-0f172a" height="20" alt="Antigravity 2.33-2.43+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,10 +318,25 @@ sh ./install.sh
 
 ## История изменений
 
+### v2.20.19
+
+**Исправления**
+- **translate** Исправлен повторный перевод всего блока размышлений после их завершения. Готовые абзацы сохраняются, переводятся только недостающие (#822)
+- **remote-control** Исправлено отсутствие контекста, скорости и расхода в длинных беседах Remote Control. В очень длинных беседах они всё ещё могут не отображаться (PR #810)
+
+### v2.20.18
+
+**Исправления**
+- **compat** Адаптация к измененной структуре строк настроек в Antigravity 2.43.0, исправляющая срабатывание защиты совместимости, из-за которого плагин не загружался после обновления (#817, #819, PR #812)
+- **i18n** Поддержка официального многоязычного интерфейса Antigravity 2.42+ / 2.43.0 для стилей групп боковой панели, контекстного меню, копирования только итогового ответа, отслеживания состояния сессии и турецких меток длительности (PR #821)
+
 ### v2.20.17
 
 **Исправления**
 - **overview** Активное окно недельной квоты сохраняется во время обновления данных, чтобы на вкладке обзора статистика не мигала между расходом за сегодня и за всю неделю
+
+<details>
+<summary>v2.20.16 / v2.20.0</summary>
 
 ### v2.20.16
 
@@ -342,9 +357,6 @@ sh ./install.sh
 
 **Исправления**
 - **codex** Исправлено отображение `(+0 -0)` при правках файлов субагентом Codex: реальное число добавленных и удалённых строк и diff теперь восстанавливаются из локальных журналов сессии, а при отсутствии данных показывается тип операции
-
-<details>
-<summary>v2.20.14 / v2.20.0</summary>
 
 ### v2.20.14
 

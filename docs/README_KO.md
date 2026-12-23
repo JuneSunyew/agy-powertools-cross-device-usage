@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.43%2B-0f172a" height="20" alt="Antigravity 2.33-2.43+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,10 +318,25 @@ sh ./install.sh
 
 ## 변경 이력
 
+### v2.20.19
+
+**버그 수정**
+- **translate** 사고가 끝난 뒤 블록 전체가 다시 번역되던 문제 수정. 번역된 단락은 유지하고 빠진 부분만 번역합니다 (#822)
+- **remote-control** 긴 Remote Control 대화에서 컨텍스트, 속도, 사용량이 표시되지 않던 문제 수정. 매우 긴 대화에서는 여전히 표시되지 않을 수 있습니다 (PR #810)
+
+### v2.20.18
+
+**버그 수정**
+- **compat** Antigravity 2.43.0 의 설정 행 구조 변경에 대응해 업데이트 후 호환성 보호로 플러그인이 로드되지 않던 문제를 수정 (#817, #819, PR #812)
+- **i18n** Antigravity 2.42+ / 2.43.0 공식 다국어 UI 에서 사이드바 그룹 스타일 동기화, 우클릭 메뉴, 최종 답변만 복사, 실시간 세션 상태 감지 및 터키어 소요 시간 라벨 인식을 수정 (PR #821)
+
 ### v2.20.17
 
 **버그 수정**
 - **overview** 한도를 새로 고치는 동안 현재 주간 집계 구간을 유지해 개요 페이지가 오늘 사용량과 주간 사용량 사이에서 깜박이는 문제 수정
+
+<details>
+<summary>v2.20.16 / v2.20.0</summary>
 
 ### v2.20.16
 
@@ -342,9 +357,6 @@ sh ./install.sh
 
 **버그 수정**
 - **codex** Codex 외부 서브에이전트의 파일 수정이 `(+0 -0)`으로 표시되던 문제를 수정해 로컬 세션 기록에서 실제 추가/삭제 줄 수와 변경 내역을 복원하고, 줄 수를 알 수 없을 때는 작업 유형을 표시
-
-<details>
-<summary>v2.20.14 / v2.20.0</summary>
 
 ### v2.20.14
 

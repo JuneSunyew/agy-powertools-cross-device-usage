@@ -1010,6 +1010,53 @@ test('Streaming thinking block translates ready paragraphs immediately and flush
 });
 
 // ---------------------------------------------------------------------------
+test('Issue #822: a thinking block remounted after streaming requests only its missing paragraph', async t => {
+  const harness = createHarness({
+    enabled: true,
+    language: 'zh-CN',
+    betaThinkingTranslate: true,
+    betaThinkingDisplay: 'replace',
+    betaThinkingTrigger: 'auto'
+  }, { useFakeTimers: true });
+  const { h, document, api, env, requests, flushMicrotasks } = harness;
+  const markdown = () => h('div', { 'data-markdown-root': 'true' },
+    h('p', {}, 'First finished thought.'),
+    h('p', {}, 'Second finished thought.'),
+    h('p', {}, 'Tail still arriving.'));
+  const trigger = h('button', { 'data-testid': 'thinking-collapsible-trigger', 'aria-expanded': 'true' },
+    h('span', { className: 'animate-spin' }), 'Thinking...');
+  const wrap = h('div', {}, markdown());
+  const view = h('div', { 'data-testid': 'conversation-view' }, h('div', {}, trigger, wrap));
+  document.body.appendChild(view);
+  let releaseTail;
+  harness.setRequestHandler((method, params) => {
+    if (method !== 'beta.translateThinking') return { ok: true };
+    const reply = { ok: true, text: `[ZH] ${params.text}` };
+    return params.text.startsWith('Tail') ? new Promise(resolve => { releaseTail = () => resolve(reply); }) : reply;
+  });
+  const controller = api.mountBetaAi(env);
+  t.after(() => controller.dispose());
+  await flushMicrotasks();
+  const texts = () => requests.filter(r => r.method === 'beta.translateThinking').map(r => r.params.text);
+  assert.deepEqual(texts(), ['First finished thought.', 'Second finished thought.']);
+
+  // The app rebuilds the block when thinking ends, before the tail was translated.
+  trigger.textContent = 'Thought for 4s';
+  wrap.firstChild.remove();
+  wrap.appendChild(markdown());
+  controller.sync();
+  await flushMicrotasks();
+  const shown = () => view.querySelector('.agy-beta-translate-body').textContent;
+  assert.deepEqual(texts().slice(2), ['Tail still arriving.']);
+  assert.ok(shown().includes('[ZH] First finished thought.') && shown().includes('[ZH] Second finished thought.'));
+  releaseTail();
+  await flushMicrotasks();
+  assert.ok(shown().includes('[ZH] Tail still arriving.'));
+  controller.sync();
+  await flushMicrotasks();
+  assert.equal(texts().length, 3);
+});
+
 test('a completed turn checks the host even when virtualization leaves old or no visible turns', async () => {
   const harness = createHarness({ enabled: true, betaComposerPredict: true });
   const { h, document, api, env, requests, flushMicrotasks } = harness;
