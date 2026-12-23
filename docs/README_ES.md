@@ -318,6 +318,14 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 
 ## Registro de cambios
 
+### v2.20.20
+
+**Correcciones**
+- **prompt-enhance** La mejora de prompts ya no elimina las referencias `@archivo` ni los comandos de barra. Las preguntas siguen siendo preguntas y no se convierten en peticiones de cambiar código
+- **overview** Se corrige la desaparición del panel de resumen al mover la ventana entre pantallas con distinta escala (PR #832)
+- **proxy** Se corrige que los proxies con solo contraseña la perdieran y no conectaran tras reiniciar desde la aplicación (PR #827)
+- **subagents** Se corrige que se reactivara la conversación original cuando otra había asumido la espera de un subagente externo (#828)
+
 ### v2.20.19
 
 **Correcciones**
@@ -330,13 +338,13 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **compat** Adaptación a la nueva estructura de filas de ajustes en Antigravity 2.43.0 para corregir el bloqueo por compatibilidad al iniciar el plugin tras actualizar (#817, #819, PR #812)
 - **i18n** Compatibilidad con la interfaz multilingüe oficial de Antigravity 2.42+ / 2.43.0 para estilos de grupos laterales, menú contextual, copiar solo la respuesta final, estado en vivo y etiquetas de duración en turco (PR #821)
 
+<details>
+<summary>v2.20.17 / v2.20.0</summary>
+
 ### v2.20.17
 
 **Correcciones**
 - **overview** Se mantiene estable el rango semanal activo al actualizar la cuota para evitar que la vista general parpadee entre el uso de hoy y el de toda la semana
-
-<details>
-<summary>v2.20.16 / v2.20.0</summary>
 
 ### v2.20.16
 

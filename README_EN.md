@@ -318,6 +318,14 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.20.20
+
+**Bug Fixes**
+- **prompt-enhance** Fix prompt enhancement dropping `@file` references and slash commands. Questions now stay questions instead of turning into requests to change code
+- **overview** Fix the Overview panel disappearing after the window moves between displays with different scaling (PR #832)
+- **proxy** Fix password-only proxies losing their password and failing to connect after an in-app restart (PR #827)
+- **subagents** Fix the original conversation being woken when another conversation had taken over waiting on an external subagent (#828)
+
 ### v2.20.19
 
 **Bug Fixes**
@@ -330,13 +338,13 @@ The extensions below are maintained and published independently by community aut
 - **compat** Support the updated Antigravity 2.43.0 settings row structure, fixing the compatibility guard error that blocked plugin startup after updating (#817, #819, PR #812)
 - **i18n** Support Antigravity 2.42+ / 2.43.0 official localized UI for sidebar group styling, conversation right-click menus, Copy final answer only, live session state detection, and Turkish duration labels (PR #821)
 
+<details>
+<summary>v2.20.17 / v2.20.0</summary>
+
 ### v2.20.17
 
 **Bug Fixes**
 - **overview** Keep the active weekly cycle window steady during quota refreshes so the Overview page no longer flickers between today's usage and the full weekly range
-
-<details>
-<summary>v2.20.16 / v2.20.0</summary>
 
 ### v2.20.16
 
