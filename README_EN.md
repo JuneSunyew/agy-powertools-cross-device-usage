@@ -318,6 +318,16 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.20.21
+
+**Bug Fixes**
+- **accounts** Fix auto-switch not triggering when the quota is used up but a small remainder is still shown. Candidate accounts are now found for Orchestrator (Neon / Carbon) and custom provider models, and accounts without the current model are skipped (#833)
+- **auto-allow** Fix auto-allow for permission prompts not working when Antigravity uses its own non-English interface (#840)
+- **providers** Fix CommandCode requests being rejected because the session ID was missing (#839)
+- **updates** Postpone automatic updates while external subagents are running, so their work is no longer interrupted (PR #844)
+- **install** Fix installs and updates failing when `.gemini` is on an exFAT drive (#843)
+- **git** Fix branches that share a name with a tag being listed incorrectly in the composer and failing to switch (PR #834)
+
 ### v2.20.20
 
 **Bug Fixes**
@@ -332,14 +342,14 @@ The extensions below are maintained and published independently by community aut
 - **translate** Fix whole thinking blocks being translated again after thinking ends. Finished paragraphs are kept and only missing ones are translated (#822)
 - **remote-control** Fix long Remote Control conversations not showing context, speed, and usage. Extremely long conversations may still not show them (PR #810)
 
+<details>
+<summary>v2.20.18 / v2.20.0</summary>
+
 ### v2.20.18
 
 **Bug Fixes**
 - **compat** Support the updated Antigravity 2.43.0 settings row structure, fixing the compatibility guard error that blocked plugin startup after updating (#817, #819, PR #812)
 - **i18n** Support Antigravity 2.42+ / 2.43.0 official localized UI for sidebar group styling, conversation right-click menus, Copy final answer only, live session state detection, and Turkish duration labels (PR #821)
-
-<details>
-<summary>v2.20.17 / v2.20.0</summary>
 
 ### v2.20.17
 

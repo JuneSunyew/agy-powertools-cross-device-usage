@@ -318,6 +318,16 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 
 ## Lịch sử phiên bản
 
+### v2.20.21
+
+**Sửa lỗi**
+- **accounts** Sửa lỗi không tự động chuyển tài khoản khi hạn mức đã hết nhưng vẫn hiển thị còn một ít. Nay có thể tìm được tài khoản phù hợp cho Orchestrator (Neon / Carbon) và mô hình của nhà cung cấp tùy chỉnh, đồng thời bỏ qua tài khoản không có mô hình hiện tại (#833)
+- **auto-allow** Sửa lỗi tự động cho phép yêu cầu quyền không hoạt động khi Antigravity dùng giao diện riêng không phải tiếng Anh (#840)
+- **providers** Sửa lỗi yêu cầu tới CommandCode bị từ chối vì thiếu mã phiên (#839)
+- **updates** Hoãn cập nhật tự động khi tác nhân phụ bên ngoài đang chạy để không làm gián đoạn công việc (PR #844)
+- **install** Sửa lỗi cài đặt và cập nhật thất bại khi `.gemini` nằm trên ổ đĩa exFAT (#843)
+- **git** Sửa lỗi nhánh trùng tên với thẻ hiển thị sai trong danh sách ở khung nhập và không chuyển được (PR #834)
+
 ### v2.20.20
 
 **Sửa lỗi**
@@ -332,14 +342,14 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **translate** Sửa lỗi toàn bộ khối suy nghĩ bị dịch lại sau khi suy nghĩ kết thúc. Các đoạn đã dịch được giữ lại và chỉ dịch phần còn thiếu (#822)
 - **remote-control** Sửa lỗi cuộc trò chuyện Remote Control dài không hiển thị ngữ cảnh, tốc độ và mức sử dụng. Cuộc trò chuyện cực dài vẫn có thể không hiển thị (PR #810)
 
+<details>
+<summary>v2.20.18 / v2.20.0</summary>
+
 ### v2.20.18
 
 **Sửa lỗi**
 - **compat** Tương thích với cấu trúc dòng cài đặt mới của Antigravity 2.43.0, khắc phục lỗi cơ chế bảo vệ tương thích chặn nạp tiện ích sau khi cập nhật (#817, #819, PR #812)
 - **i18n** Hỗ trợ giao diện đa ngôn ngữ chính thức của Antigravity 2.42+ / 2.43.0 cho đồng bộ kiểu nhóm thanh bên, menu chuột phải, sao chép chỉ câu trả lời cuối, đọc trạng thái phiên trực tiếp và nhận diện nhãn thời lượng tiếng Thổ Nhĩ Kỳ (PR #821)
-
-<details>
-<summary>v2.20.17 / v2.20.0</summary>
 
 ### v2.20.17
 

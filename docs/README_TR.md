@@ -318,6 +318,16 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 
 ## Sürüm Notları
 
+### v2.20.21
+
+**Hata Düzeltmeleri**
+- **accounts** Kota bittiği halde az miktarda kalan gösterildiğinde otomatik hesap değiştirmenin çalışmaması düzeltildi. Orchestrator (Neon / Carbon) ve özel sağlayıcı modelleri için artık uygun hesaplar bulunuyor, geçerli modeli desteklemeyen hesaplar atlanıyor (#833)
+- **auto-allow** Antigravity kendi İngilizce dışındaki arayüzünü kullanırken izin isteklerinin otomatik onaylanmaması düzeltildi (#840)
+- **providers** CommandCode isteklerinin oturum kimliği eksik olduğu için reddedilmesi düzeltildi (#839)
+- **updates** Harici alt ajanlar çalışırken otomatik güncellemeler ertelenir, böylece süren işler kesilmez (PR #844)
+- **install** `.gemini` bir exFAT sürücüsündeyken kurulum ve güncellemenin başarısız olması düzeltildi (#843)
+- **git** Bir etiketle aynı ada sahip dalların giriş kutusu listesinde yanlış görünmesi ve bu dallara geçilememesi düzeltildi (PR #834)
+
 ### v2.20.20
 
 **Hata Düzeltmeleri**
@@ -332,14 +342,14 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 - **translate** Düşünme bittikten sonra tüm bloğun yeniden çevrilmesi düzeltildi. Çevrilmiş paragraflar korunur, yalnızca eksik olanlar çevrilir (#822)
 - **remote-control** Uzun Remote Control konuşmalarında bağlam, hız ve kullanımın görünmemesi düzeltildi. Aşırı uzun konuşmalarda yine de görünmeyebilir (PR #810)
 
+<details>
+<summary>v2.20.18 / v2.20.0</summary>
+
 ### v2.20.18
 
 **Hata Düzeltmeleri**
 - **compat** Antigravity 2.43.0 ayar satırı yapısındaki değişikliğe uyum sağlanarak güncelleme sonrası uyumluluk korumasının eklenti yüklemesini engellemesi düzeltildi (#817, #819, PR #812)
 - **i18n** Antigravity 2.42+ / 2.43.0 resmi çok dilli arayüzünde kenar çubuğu grup stili eşitleme, sağ tık menüsü, yalnızca son yanıtı kopyalama, canlı oturum durumu algılama ve Türkçe süre etiketi eşleştirme düzeltildi (PR #821)
-
-<details>
-<summary>v2.20.17 / v2.20.0</summary>
 
 ### v2.20.17
 
