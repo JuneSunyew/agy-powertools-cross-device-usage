@@ -318,6 +318,12 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 
 ## Changelog
 
+### v2.20.22
+
+**Fehlerbehebungen**
+- **fonts** Die App friert beim Öffnen der Schriftliste nicht mehr ein, wenn viele Schriften installiert sind (#838, PR #848)
+- **remote-control** Unterhaltungen auf anderen Geräten bleiben nicht mehr im Ladezustand hängen, und ältere Nachrichten werden wieder geladen (#845, PR #849)
+
 ### v2.20.21
 
 **Fehlerbehebungen**
@@ -336,14 +342,14 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **proxy** Proxys nur mit Passwort verlieren ihr Passwort nach einem Neustart aus der App nicht mehr und verbinden sich wieder (PR #827)
 - **subagents** Es wird nicht mehr die ursprüngliche Unterhaltung geweckt, wenn eine andere das Warten auf einen externen Subagenten übernommen hat (#828)
 
+<details>
+<summary>v2.20.19 / v2.20.0</summary>
+
 ### v2.20.19
 
 **Fehlerbehebungen**
 - **translate** Denkblöcke werden nach dem Ende des Denkvorgangs nicht mehr vollständig neu übersetzt. Fertige Absätze bleiben erhalten, nur fehlende werden übersetzt (#822)
 - **remote-control** Fehlende Anzeige von Kontext, Geschwindigkeit und Nutzung in langen Remote-Control-Unterhaltungen behoben. Bei extrem langen Unterhaltungen kann sie weiterhin fehlen (PR #810)
-
-<details>
-<summary>v2.20.18 / v2.20.0</summary>
 
 ### v2.20.18
 

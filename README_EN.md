@@ -318,6 +318,12 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.20.22
+
+**Bug Fixes**
+- **fonts** Fix the app freezing when the font list opens on computers with many installed fonts (#838, PR #848)
+- **remote-control** Fix conversations on other devices staying on the loading screen and older messages often failing to load (#845, PR #849)
+
 ### v2.20.21
 
 **Bug Fixes**
@@ -336,14 +342,14 @@ The extensions below are maintained and published independently by community aut
 - **proxy** Fix password-only proxies losing their password and failing to connect after an in-app restart (PR #827)
 - **subagents** Fix the original conversation being woken when another conversation had taken over waiting on an external subagent (#828)
 
+<details>
+<summary>v2.20.19 / v2.20.0</summary>
+
 ### v2.20.19
 
 **Bug Fixes**
 - **translate** Fix whole thinking blocks being translated again after thinking ends. Finished paragraphs are kept and only missing ones are translated (#822)
 - **remote-control** Fix long Remote Control conversations not showing context, speed, and usage. Extremely long conversations may still not show them (PR #810)
-
-<details>
-<summary>v2.20.18 / v2.20.0</summary>
 
 ### v2.20.18
 

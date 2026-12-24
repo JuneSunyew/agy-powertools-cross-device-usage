@@ -328,6 +328,60 @@ test('异步字体检测完成后不覆盖已关闭的插件，也不会在卸�
   assert.equal(p.document.documentElement.hasAttribute('data-agy-custom-font'), false);
 });
 
+test('Issue #838: 本地字体加载不主动全量读 blob，本地化串行受控、命中内置别名跳过读盘且支持即时暂停', async () => {
+  const p = fontPage();
+  await new Promise(resolve => setImmediate(resolve));
+  p.context.requestIdleCallback = cb => { setImmediate(cb); return 1; };
+  const readLog = [];
+  let active = 0, maxActive = 0;
+  let releaseSecond = null;
+  const makeFace = (family, hold = false) => ({
+    family,
+    style: 'Regular',
+    postscriptName: `${family}-Regular`,
+    blob: async () => {
+      active++;
+      maxActive = Math.max(maxActive, active);
+      readLog.push(family);
+      if (hold) await new Promise(resolve => { releaseSecond = resolve; });
+      else await new Promise(resolve => setImmediate(resolve));
+      active--;
+      return new Blob(['invalid']);
+    }
+  });
+  p.context.queryLocalFonts = async () => [
+    makeFace('Microsoft JhengHei'),
+    makeFace('MingLiU-ExtB'),
+    makeFace('SimSun-ExtB'),
+    makeFace('Custom A'),
+    makeFace('Custom B', true),
+    makeFace('Custom C'),
+    makeFace('Custom D')
+  ];
+  p.context.navigator = { permissions: { query: async () => ({ state: 'granted' }) } };
+
+  // 1. 仅加载字体列表时不读取任何 blob；内置 Windows CJK 别名直接生效
+  const families = await p.env.loadLocalFonts({ reuse: true, localize: false });
+  assert.equal(families.length, 7);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(readLog, []);
+  assert.equal(p.env.fontInfo('Microsoft JhengHei').cn, '微软正黑体');
+  assert.equal(p.env.fontInfo('MingLiU-ExtB').cn, '细明体-ExtB');
+  assert.equal(p.env.fontInfo('SimSun-ExtB').cn, '宋体-ExtB');
+
+  // 2. 指定可见字体本地化时跳过内置别名、单并发串行读取，且 pauseFontLocalization 可中止剩余队列
+  p.env.localizeFonts(['Microsoft JhengHei', 'Custom A', 'Custom B', 'Custom C'], { all: true });
+  for (let i = 0; i < 10 && !releaseSecond; i++) await new Promise(resolve => setImmediate(resolve));
+  assert.equal(maxActive, 1);
+  assert.deepEqual(readLog, ['Custom A', 'Custom B']);
+  p.env.pauseFontLocalization();
+  releaseSecond();
+  for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(readLog, ['Custom A', 'Custom B']);
+
+  p.context.__agyPowertools.dispose();
+});
+
 test('multi-pane conversations with multiple composers stay healthy without triggering reload loops', () => {
   const p = page(true);
   p.context.location.pathname = '/c/conv-1';

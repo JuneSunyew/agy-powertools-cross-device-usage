@@ -318,6 +318,12 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 
 ## Sürüm Notları
 
+### v2.20.22
+
+**Hata Düzeltmeleri**
+- **fonts** Çok sayıda yazı tipi yüklüyken yazı tipi listesi açıldığında uygulamanın donması düzeltildi (#838, PR #848)
+- **remote-control** Diğer cihazlardaki sohbetlerin yükleniyor ekranında kalması ve eski mesajların sık sık yüklenememesi düzeltildi (#845, PR #849)
+
 ### v2.20.21
 
 **Hata Düzeltmeleri**
@@ -336,14 +342,14 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 - **proxy** Yalnızca parola içeren proxylerin uygulama içi yeniden başlatmadan sonra parolayı kaybedip bağlanamaması düzeltildi (PR #827)
 - **subagents** Harici alt ajanı beklemeyi başka bir konuşma devraldığında yine de ilk konuşmanın uyandırılması düzeltildi (#828)
 
+<details>
+<summary>v2.20.19 / v2.20.0</summary>
+
 ### v2.20.19
 
 **Hata Düzeltmeleri**
 - **translate** Düşünme bittikten sonra tüm bloğun yeniden çevrilmesi düzeltildi. Çevrilmiş paragraflar korunur, yalnızca eksik olanlar çevrilir (#822)
 - **remote-control** Uzun Remote Control konuşmalarında bağlam, hız ve kullanımın görünmemesi düzeltildi. Aşırı uzun konuşmalarda yine de görünmeyebilir (PR #810)
-
-<details>
-<summary>v2.20.18 / v2.20.0</summary>
 
 ### v2.20.18
 

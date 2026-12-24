@@ -318,6 +318,12 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 
 ## Registro de cambios
 
+### v2.20.22
+
+**Correcciones**
+- **fonts** Se corrige el bloqueo de la aplicación al abrir la lista de fuentes cuando hay muchas fuentes instaladas (#838, PR #848)
+- **remote-control** Se corrigen las conversaciones de otros dispositivos que se quedaban cargando y los mensajes antiguos que a menudo no se cargaban (#845, PR #849)
+
 ### v2.20.21
 
 **Correcciones**
@@ -336,14 +342,14 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **proxy** Se corrige que los proxies con solo contraseña la perdieran y no conectaran tras reiniciar desde la aplicación (PR #827)
 - **subagents** Se corrige que se reactivara la conversación original cuando otra había asumido la espera de un subagente externo (#828)
 
+<details>
+<summary>v2.20.19 / v2.20.0</summary>
+
 ### v2.20.19
 
 **Correcciones**
 - **translate** Se corrige la retraducción completa de los bloques de razonamiento al terminar. Los párrafos ya traducidos se conservan y solo se traducen los que faltan (#822)
 - **remote-control** Se corrige la falta de contexto, velocidad y uso en conversaciones largas de Remote Control. En conversaciones extremadamente largas aún pueden no mostrarse (PR #810)
-
-<details>
-<summary>v2.20.18 / v2.20.0</summary>
 
 ### v2.20.18
 

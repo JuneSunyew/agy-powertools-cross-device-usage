@@ -749,3 +749,136 @@ test('Remote Control subagent snapshots share one request without exceeding the 
   assert.ok(batches.every(msg => msg.size <= 524288));
   assert.deepEqual([...new Set(batches.flatMap(msg => Object.keys(msg.remoteTrajectories || {})))].sort(), ids);
 });
+
+test('Issue #845: ensureRemoteTrajectory waits for native load, skips executorMetadatas, and releases stream once idle', () => {
+  const createdStreams = [];
+  let nativeState = { conversationId: RC_ID, status: 0 };
+  const nativeListeners = new Set();
+  const nativeProvider = { getState: () => nativeState, onDidChange: fn => { nativeListeners.add(fn); return { dispose: () => nativeListeners.delete(fn) }; } };
+  const summaries = { [RC_ID]: { status: 1, stepCount: 2, lastModifiedTime: { seconds: 1797156000n } } };
+  const service = {
+    forkConversation: async () => ({}),
+    createAgentStateProviderForConvo(cid, opts) {
+      let current = null;
+      const listeners = new Set();
+      const rec = { cid, opts, disposed: false, emit(st) { current = st; for (const fn of listeners) fn(st); } };
+      createdStreams.push(rec);
+      return { getState: () => current, onDidChange: fn => { listeners.add(fn); return { dispose: () => listeners.delete(fn) }; }, dispose: () => { rec.disposed = true; listeners.clear(); } };
+    }
+  };
+  const reduxStore = { getState: () => ({ trajectorySummaries: { summaries }, projects: { projects: {} } }), dispatch() {} };
+  const rootEl = {
+    '__reactFiber$rc': {
+      tag: 10, type: {}, memoizedProps: { value: { cascadeContext: { state: { agentStateProvider: nativeProvider } } } },
+      return: { tag: 10, type: {}, memoizedProps: { value: { store: reduxStore } }, return: { tag: 10, type: {}, memoizedProps: { value: service }, return: null } }
+    }
+  };
+  const ctx = vm.createContext({ location: { pathname: `/c/${RC_ID}`, search: '' }, document: { querySelector: () => rootEl, querySelectorAll: () => [] }, setTimeout, clearTimeout });
+  vm.runInContext(clientSrc, ctx);
+  const adapter = ctx.__agyNativeAdapter;
+
+  let notified = 0;
+  assert.equal(adapter.isRemoteTrajectoryWaitingForNative(RC_ID), true);
+  assert.equal(adapter.ensureRemoteTrajectory(RC_ID, () => { notified++; }), null);
+  assert.equal(createdStreams.length, 0);
+
+  nativeState = {
+    conversationId: RC_ID, status: 1,
+    trajectorySlice: { stepsSlice: { startIndex: 0 }, stepsInSlice: [{ type: 14, status: 3, step: { case: 'userInput', value: { userResponse: 'Hi' } } }], generatorMetadatasInSlice: [] }
+  };
+  for (const fn of [...nativeListeners]) fn(nativeState);
+  assert.equal(notified, 1);
+  assert.equal(adapter.isRemoteTrajectoryWaitingForNative(RC_ID), false);
+
+  assert.ok(adapter.ensureRemoteTrajectory(RC_ID, () => { notified++; })?.data);
+  assert.equal(createdStreams.length, 1);
+  assert.equal(createdStreams[0].opts.initialExecutorMetadatasSlice?.startIndex, 0);
+  assert.equal(createdStreams[0].opts.initialExecutorMetadatasSlice?.endIndexExclusive, 0);
+  assert.equal(typeof createdStreams[0].opts.onError, 'function');
+
+  createdStreams[0].emit({ ...nativeState, fullyIdle: true });
+  assert.equal(createdStreams[0].disposed, true);
+  assert.ok(adapter.ensureRemoteTrajectory(RC_ID)?.data);
+  assert.equal(createdStreams.length, 1);
+  adapter.dispose();
+});
+
+test('Issue #845: Remote Control stream error disposes immediately, cools down, and never falls back to getCascadeTrajectory', async () => {
+  let streamCalls = 0, fullFetchCalls = 0;
+  const disposedFlags = [];
+  const service = {
+    forkConversation: async () => ({}),
+    async getCascadeTrajectory() { fullFetchCalls++; return { trajectory: { steps: [] } }; },
+    createAgentStateProviderForConvo(cid, opts) {
+      streamCalls++;
+      const idx = disposedFlags.push(false) - 1;
+      queueMicrotask(() => opts.onError?.('DATA_CHANNEL_ERROR'));
+      return { getState: () => null, onDidChange: () => ({ dispose() {} }), dispose: () => { disposedFlags[idx] = true; } };
+    }
+  };
+  const reduxStore = { getState: () => ({ trajectorySummaries: { summaries: {} }, projects: { projects: {} } }), dispatch() {} };
+  const rootEl = { '__reactFiber$rc': { tag: 10, type: {}, memoizedProps: { value: { store: reduxStore } }, return: { tag: 10, type: {}, memoizedProps: { value: service }, return: null } } };
+  const ctx = vm.createContext({ location: { pathname: `/c/${RC_ID}`, search: '' }, document: { querySelector: () => rootEl, querySelectorAll: () => [] }, setTimeout, clearTimeout });
+  vm.runInContext(clientSrc, ctx);
+  const adapter = ctx.__agyNativeAdapter;
+
+  assert.equal(await adapter.fetchRemoteTrajectory(RC_SUB_ID, { timeoutMs: 2500 }), null);
+  assert.equal(streamCalls, 1);
+  assert.equal(disposedFlags[0], true);
+  assert.equal(fullFetchCalls, 0);
+  assert.equal(await adapter.fetchRemoteTrajectory(RC_SUB_ID, { timeoutMs: 2500 }), null);
+  assert.equal(streamCalls, 1);
+  adapter.dispose();
+});
+
+test('Issue #845: native-ui skips rc~ pointerdown/navigation prefetch and fetches rc~ subagents serially with early stop', async t => {
+  const fetchCalls = [];
+  let inFlight = 0, maxInFlight = 0;
+  const docListeners = new Map(), routerListeners = new Map();
+  const makeEl = () => ({ dataset: {}, style: { setProperty() {}, removeProperty() {} }, className: '', isConnected: true, remove() {}, append() {}, insertBefore() {}, setAttribute() {}, removeAttribute() {}, toggleAttribute() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] });
+  const settings = { enabled: true, subagentTelemetry: true };
+  const ids = ['1', '2', '3', '4'].map(n => `${RC_SUB_ID}${n}`);
+  const ctx = vm.createContext({
+    console, AbortController, setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
+    location: { pathname: `/c/${RC_ID}` },
+    React: { createElement: () => null, Fragment: 'fragment', useSyncExternalStore: (_, get) => get(), Component: class {} },
+    ReactDOM: { createRoot: () => ({ render() {}, unmount() {} }) },
+    HC: () => null, IC: () => null, JC: () => null, Uy: () => null,
+    MutationObserver: class { observe() {} disconnect() {} },
+    window: { addEventListener() {}, removeEventListener() {} },
+    document: { head: makeEl(), body: makeEl(), documentElement: makeEl(), title: '', querySelector: () => null, querySelectorAll: () => [], createElement: makeEl, addEventListener: (type, fn) => { (docListeners.get(type) || docListeners.set(type, []).get(type)).push(fn); } },
+    __agyInitialSettings: settings,
+    __agyNativeAdapter: {
+      isRemoteControlConversationId: id => String(id).startsWith('rc~'),
+      isRemoteTrajectoryWaitingForNative: () => false,
+      ensureRemoteTrajectory: () => null,
+      fetchRemoteTrajectory: async id => {
+        fetchCalls.push(id); inFlight++; maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise(resolve => setImmediate(resolve));
+        inFlight--; return null;
+      },
+      stopRemoteTrajectory() {},
+      router: () => ({ subscribe: (ev, fn) => { (routerListeners.get(ev) || routerListeners.set(ev, []).get(ev)).push(fn); return () => {}; } }),
+      subagents: id => id === RC_ID ? ids.map((sid, i) => ({ id: sid, title: sid, status: 'completed', stepCount: 1, createdAtMs: i + 1 })) : [],
+      wrap: el => el, executionState: () => null, capabilities: () => ({}),
+      setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {}, dispose() {}
+    },
+    __agyPowertoolsHost: raw => {
+      const msg = JSON.parse(raw);
+      ctx.__agyPowertoolsReceive(msg.id, msg.method === 'settings.get' ? settings : msg.method === 'subagents.stats' ? { items: {} } : {});
+    }
+  });
+  vm.runInContext(uiSrc, ctx);
+  t.after(() => ctx.__agyPowertools.dispose());
+  for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve));
+
+  assert.equal(maxInFlight, 1);
+  assert.equal(fetchCalls.length, 2);
+
+  const otherRc = 'rc~inst123~770e8400-e29b-41d4-a716-446655440000';
+  const link = { getAttribute: () => `/c/${otherRc}` };
+  for (const fn of docListeners.get('pointerdown') || []) fn({ type: 'pointerdown', target: { closest: () => link } });
+  for (const fn of routerListeners.get('onBeforeNavigate') || []) fn({ toLocation: { pathname: `/c/${otherRc}` } });
+  for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve));
+  assert.equal(fetchCalls.includes(otherRc), false);
+});
