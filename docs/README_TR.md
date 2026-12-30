@@ -198,6 +198,13 @@ sh ./install.sh
 
 Yeniden kurulum kayıtlı ayarları korur ve Antigravity'yi zorla kapatmaz. Görevinizi bitirdikten sonra Antigravity'yi yeniden başlatın; sol kenar çubuğunda **Powertools** görünecektir. macOS'ta özgün uygulamayı açmak gerektiğinde hata ayıklama bayrağıyla bir kez otomatik yeniden başlatma yapar veya Ayarlar'dan `~/Applications/Antigravity (Powertools).app` konumunda doğrudan başlatma uygulaması oluşturabilirsiniz (Dock'a sabitlenirse macOS paket kimliği eşleşmesi nedeniyle özgün imzalı uygulama ayrı bir Dock simgesi olarak açılır; başlatıcıyı istediğiniz zaman **Ayarlar -> Sistem** bölümünden veya Çöp Sepeti'ne taşıyarak kaldırabilirsiniz).
 
+**İlk başlatmada bağlantı kurulamıyor ve Powertools görünmüyorsa** (TUN veya sistem proxy’si yokken): Antigravity çevrimdışıyken eklentileri kapatır. Windows’ta Antigravity’den tamamen çıkın ve PowerShell’de kendi bağlantı noktanızla bu komutu çalıştırın. Ardından Powertools hesap ve ağ ayarlarından yerleşik proxy’yi açın.
+
+```powershell
+$env:HTTP_PROXY = $env:HTTPS_PROXY = 'http://127.0.0.1:7890'
+Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -ArgumentList '--proxy-server=http://127.0.0.1:7890'
+```
+
 ### Güncelleme ve Kaldırma
 
 - **Uygulama içi güncellemeler**: **Powertools -> Ayarlar -> Hakkında -> Güncellemeleri denetle** yolunu açın ve **Güncellemeyi yükle** seçeneğine tıklayın. Paketler SHA-256 ile doğrulanır ve başlatma başarısız olursa otomatik olarak geri alınır.
@@ -318,6 +325,67 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 
 ## Sürüm Notları
 
+### v2.20.28
+
+**Yeni Özellikler**
+- **plugins** Yardımcı eklenti dizinine Family Usage eklendi. Aile grubundaki cihazların kullanımını bir araya getirir (PR #925)
+
+**Hata Düzeltmeleri**
+- **accounts** Başka konuşmalar çalışırken geri sayım bittiğinde otomatik hesap geçişinin açıklama olmadan yapılmaması düzeltildi. Artık beklediği gösterilir ve konuşmalar bitince geçiş yapılır
+- **accounts** Otomatik geçiş 5 saatlik kotayı, haftalık kotayı ve planı birlikte değerlendirir; 5 saatlik kotası biraz yüksek diye haftalık kotası az olan hesabı seçmez
+- **proxy** Tek bir proxy bağlantı zaman aşımının alt aracı görevini sonlandırması düzeltildi. Adım artık otomatik olarak yeniden denenir (#914)
+- **files** Windows’ta bir dosya VS Code veya başka bir düzenleyicide açılırken pencerenin bazen gizli kalması düzeltildi (#927, PR #932)
+- **wsl** WSL’de bir dosyanın klasörünü açma seçeneğinin her zaman Belgeler klasörünü açması düzeltildi (#929)
+- **macos** macOS ve Linux’ta otomatik yeniden başlatmanın bazen yeni açılan pencereyi kapatması düzeltildi (#934)
+
+### v2.20.27
+
+**Hata Düzeltmeleri**
+- **update** Windows’ta başka bir program eklenti klasörünü kullanırken uygulama içi güncellemenin başarısız olup eski sürüme dönmesi düzeltildi. Bu sürüme güncelleme de başarısız olursa bir kez elle yükleyin (#910)
+- **accounts** Kota bitti mesajı İngilizce olmadığında hesabın bazen otomatik olarak değişmemesi düzeltildi
+- **subagents** Kimi K3, GLM-5.4, MiniMax M4 ve Qwen4 için bağlam uzunluğunun çok küçük gösterilmesi ve konuşmanın erken sıkıştırılabilmesi düzeltildi (#912)
+- **subagents** Yardımcı eklenti yavaş başladığında alt ajan modellerinin yüklenmemesi düzeltildi (#909)
+
+### v2.20.26
+
+**Yeni Özellikler**
+- **plugins** Token kullanımının dökümünü gösteren Token Stats, yardımcı eklenti listesine eklendi (PR #895)
+
+**Hata Düzeltmeleri**
+- **overview** Sabitlenmiş Genel Bakış paneli kısayol veya düğmeyle daraltıldıktan sonra sağda görünmeyen ama tıklanabilen bir alan kalması düzeltildi (PR #889)
+- **overview** Genel Bakış’a kart ekleyen başka bir yardımcı eklentiyle kullanıldığında kartların sürekli yer değiştirmesi düzeltildi (PR #887)
+- **quota** Kota başka bir cihazda kullanıldıktan sonra haftalık kota tahmininin `-` olarak kalabilmesi düzeltildi (#896)
+- **wsl** Başka bir bilgisayar WSL’ye SSH ile bağlandığında veya WSL’de Antigravity’nin Linux sürümü çalıştığında Windows penceresinde bağlam ve hızın tekrar tekrar kaybolması düzeltildi (#897)
+- **files** Geçerli proje klasörünün dışındaki bir Office dosyası önizlenemediğinde nedeni gösterilir (#829)
+
+<details>
+<summary>v2.20.25 / v2.20.0</summary>
+
+### v2.20.25
+
+**Hata Düzeltmeleri**
+- **subagents** Tamamlanan alt ajanların, başlattıkları bir program hâlâ çalıştığı için beklemeye devam etmesi veya zaman aşımına uğrayıp sonucu kaybetmesi düzeltildi
+- **sidebar** Antigravity 2.43 ve sonrasında kenar çubuğunda proje başına gösterilen sohbet sayısını değiştirmenin etkisiz kalması düzeltildi (PR #880)
+
+### v2.20.24
+
+**Hata Düzeltmeleri**
+- **quota** Yeni döngü başladıktan veya kota döngü ortasında geri yüklendikten sonra tahminlerin hâlâ aşırı yüksek çıkabilmesi düzeltildi (#885)
+- **updates** Bazı Node.js sürümlerinde güncellemelerin proxy üzerinden indirilememesi düzeltildi. Bu sürüme güncelleme yine başarısız olursa proxy’yi geçici olarak kapatıp yeniden deneyin veya elle kurun (#886)
+- **proxy** IP adresi olarak girilen HTTPS adreslerine proxy üzerinden bağlanılamaması düzeltildi (#874, PR #876)
+- **subagents** Codex alt ajanlarının bir çalıştırmanın toplam kullanımını bağlam kullanımı gibi gösterip yanlışlıkla %100 yazması düzeltildi (#871)
+
+### v2.20.23
+
+**Hata Düzeltmeleri**
+- **quota** Noel sıfırlaması gibi kota döngü ortasında geri yüklendikten sonra tahminlerin aşırı yüksek çıkması veya `-` görünmesi düzeltildi (#862, #865)
+- **quota** Kota birkaç dakika geç düşüldüğünde bunun başka bir cihazın kullanımı sayılması ve tahminin yükselmesi düzeltildi (#857)
+- **compatibility** Yavaş bilgisayarlarda başlangıçtan sonra eklentinin görünmemesi ve yanlış uyumsuzluk bildirmesi düzeltildi (#858)
+- **fonts** Yazı tipi listesinin kaydırma çubuğu sürüklenirken oluşabilen donma düzeltildi (#838)
+- **remote-control** Diğer cihazlardaki sohbetlerde eski mesajlar yüklenirken yaşanan takılmalar azaltıldı (#845)
+- **progress** Sonraki yanıtlar bittikten sonra eski ve tamamlanmamış görev listesinin görünmeye devam etmesi düzeltildi (#864)
+- **sync** Eşitleme klasörünün trafiği azaltıldı; büyük geçmişler daha seyrek eşitlenir (#850)
+
 ### v2.20.22
 
 **Hata Düzeltmeleri**
@@ -341,9 +409,6 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 - **overview** Pencere farklı ölçekli ekranlar arasında taşındığında Genel Bakış panelinin kaybolması düzeltildi (PR #832)
 - **proxy** Yalnızca parola içeren proxylerin uygulama içi yeniden başlatmadan sonra parolayı kaybedip bağlanamaması düzeltildi (PR #827)
 - **subagents** Harici alt ajanı beklemeyi başka bir konuşma devraldığında yine de ilk konuşmanın uyandırılması düzeltildi (#828)
-
-<details>
-<summary>v2.20.19 / v2.20.0</summary>
 
 ### v2.20.19
 

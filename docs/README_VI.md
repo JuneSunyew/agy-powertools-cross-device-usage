@@ -198,6 +198,13 @@ sh ./install.sh
 
 Cài đặt lại giữ nguyên cấu hình đã lưu và không đóng cưỡng bức Antigravity. Sau khi xong việc, hãy khởi động lại Antigravity; mục **Powertools** sẽ xuất hiện ở thanh bên trái. Trên macOS, mở ứng dụng gốc sẽ tự khởi chạy lại một lần kèm cờ gỡ lỗi khi cần, hoặc bạn có thể tạo ứng dụng khởi chạy trực tiếp tại `~/Applications/Antigravity (Powertools).app` trong Cài đặt (nếu ghim lên Dock, ứng dụng gốc có chữ ký sẽ mở thành một biểu tượng Dock riêng do cơ chế khớp Bundle ID của macOS; bạn có thể xóa trình khởi chạy bất kỳ lúc nào trong **Cài đặt -> Hệ thống** hoặc kéo vào Thùng rác).
 
+**Nếu lần khởi động đầu tiên không kết nối được và không thấy Powertools** (không dùng TUN hay proxy hệ thống): Antigravity tắt plugin khi ngoại tuyến. Trên Windows, hãy thoát hẳn Antigravity rồi chạy lệnh sau trong PowerShell với cổng của bạn. Sau đó bật proxy tích hợp trong phần cài đặt tài khoản và mạng của Powertools.
+
+```powershell
+$env:HTTP_PROXY = $env:HTTPS_PROXY = 'http://127.0.0.1:7890'
+Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -ArgumentList '--proxy-server=http://127.0.0.1:7890'
+```
+
 ### Cập nhật và gỡ cài đặt
 
 - **Cập nhật trong ứng dụng**: Vào **Powertools -> Cài đặt -> Giới thiệu -> Kiểm tra cập nhật** rồi nhấn **Cài đặt bản cập nhật**. Gói cập nhật được kiểm tra SHA-256 và tự động hoàn tác nếu khởi động gặp lỗi.
@@ -318,6 +325,67 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 
 ## Lịch sử phiên bản
 
+### v2.20.28
+
+**Tính năng mới**
+- **plugins** Thêm Family Usage vào danh mục plugin đồng hành. Plugin này tổng hợp mức sử dụng trên các thiết bị trong nhóm gia đình (PR #925)
+
+**Sửa lỗi**
+- **accounts** Sửa lỗi tự động chuyển tài khoản không thực hiện sau khi đếm ngược mà không có thông báo khi cuộc trò chuyện khác còn chạy. Giờ sẽ báo đang chờ và chuyển sau khi chúng kết thúc
+- **accounts** Tự động chuyển tài khoản xét cả hạn mức 5 giờ, hạn mức tuần và gói, không còn chọn tài khoản sắp hết hạn mức tuần chỉ vì hạn mức 5 giờ cao hơn một chút
+- **proxy** Sửa lỗi chỉ một lần hết thời gian kết nối proxy cũng làm gián đoạn tác vụ của tác tử phụ. Giờ bước đó sẽ tự động thử lại (#914)
+- **files** Sửa lỗi trên Windows cửa sổ trình soạn thảo có thể không hiện khi mở tệp bằng VS Code hoặc trình khác (#927, PR #932)
+- **wsl** Sửa lỗi trong WSL khi mở thư mục chứa tệp luôn mở thư mục Documents (#929)
+- **macos** Sửa lỗi tự động khởi động lại trên macOS và Linux đôi khi đóng cả cửa sổ vừa mở (#934)
+
+### v2.20.27
+
+**Sửa lỗi**
+- **update** Sửa lỗi cập nhật trong ứng dụng trên Windows thất bại và quay về phiên bản cũ khi chương trình khác đang dùng thư mục plugin. Nếu cập nhật lên phiên bản này vẫn thất bại, hãy cài đặt thủ công một lần (#910)
+- **accounts** Sửa lỗi tài khoản có thể không tự động chuyển khi thông báo hết hạn mức không phải tiếng Anh
+- **subagents** Sửa lỗi độ dài ngữ cảnh của Kimi K3, GLM-5.4, MiniMax M4 và Qwen4 hiển thị quá nhỏ và có thể bị nén quá sớm (#912)
+- **subagents** Sửa lỗi không tải được danh sách mô hình tác tử phụ của plugin đồng hành khi plugin khởi động chậm (#909)
+
+### v2.20.26
+
+**Tính năng mới**
+- **plugins** Thêm Token Stats, hiển thị chi tiết mức sử dụng token, vào danh sách plugin đồng hành (PR #895)
+
+**Sửa lỗi**
+- **overview** Sửa lỗi còn lại vùng vô hình nhưng vẫn bấm được ở bên phải sau khi thu gọn bảng Tổng quan đã ghim bằng phím tắt hoặc nút (PR #889)
+- **overview** Sửa lỗi các thẻ liên tục đổi vị trí khi dùng cùng plugin đồng hành cũng thêm thẻ vào Tổng quan (PR #887)
+- **quota** Sửa lỗi ước tính hạn mức tuần có thể luôn hiển thị `-` sau khi dùng hạn mức trên thiết bị khác (#896)
+- **wsl** Sửa lỗi ngữ cảnh và tốc độ liên tục biến mất trong cửa sổ Windows khi máy khác kết nối tới WSL qua SSH, hoặc khi chạy Antigravity bản Linux trong WSL (#897)
+- **files** Nêu rõ lý do khi không thể xem trước tệp Office nằm ngoài thư mục dự án hiện tại (#829)
+
+<details>
+<summary>v2.20.25 / v2.20.0</summary>
+
+### v2.20.25
+
+**Sửa lỗi**
+- **subagents** Sửa lỗi tác nhân phụ đã xong vẫn tiếp tục chờ, thậm chí hết thời gian và mất kết quả, vì chương trình do nó khởi chạy vẫn đang chạy
+- **sidebar** Sửa lỗi thay đổi số cuộc trò chuyện hiển thị cho mỗi dự án ở thanh bên không có tác dụng trên Antigravity 2.43 trở lên (PR #880)
+
+### v2.20.24
+
+**Sửa lỗi**
+- **quota** Sửa lỗi ước tính hạn mức vẫn có thể quá cao sau khi chu kỳ mới bắt đầu hoặc hạn mức được khôi phục giữa chu kỳ (#885)
+- **updates** Sửa lỗi không tải được bản cập nhật qua proxy trên một số phiên bản Node.js. Nếu cập nhật lên phiên bản này vẫn thất bại, hãy tạm tắt proxy rồi thử lại hoặc cài đặt thủ công (#886)
+- **proxy** Sửa lỗi không kết nối được qua proxy tới địa chỉ HTTPS nhập bằng địa chỉ IP (#874, PR #876)
+- **subagents** Sửa lỗi tác nhân phụ Codex hiển thị tổng mức dùng của cả lượt chạy như mức chiếm ngữ cảnh, có thể báo sai 100% (#871)
+
+### v2.20.23
+
+**Sửa lỗi**
+- **quota** Sửa lỗi ước tính hạn mức quá cao hoặc hiển thị `-` sau khi hạn mức được khôi phục giữa chu kỳ, chẳng hạn đợt đặt lại Giáng sinh (#862, #865)
+- **quota** Sửa lỗi ước tính quá cao khi hạn mức bị trừ trễ vài phút và bị nhầm là mức dùng của thiết bị khác (#857)
+- **compatibility** Sửa lỗi plugin không hiển thị và báo sai là không tương thích sau khi khởi động trên máy cấu hình thấp (#858)
+- **fonts** Sửa lỗi có thể bị treo khi kéo thanh cuộn của danh sách phông chữ (#838)
+- **remote-control** Giảm tình trạng bị treo khi tải tin nhắn cũ trong cuộc trò chuyện trên thiết bị khác (#845)
+- **progress** Sửa lỗi danh sách việc cũ chưa xong vẫn hiển thị sau khi các lượt trò chuyện sau đã kết thúc (#864)
+- **sync** Giảm lưu lượng của thư mục đồng bộ; lịch sử lớn được đồng bộ thưa hơn (#850)
+
 ### v2.20.22
 
 **Sửa lỗi**
@@ -341,9 +409,6 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **overview** Sửa lỗi bảng tổng quan biến mất sau khi di chuyển cửa sổ giữa các màn hình có tỷ lệ hiển thị khác nhau (PR #832)
 - **proxy** Sửa lỗi proxy chỉ có mật khẩu bị mất mật khẩu và không kết nối được sau khi khởi động lại trong ứng dụng (PR #827)
 - **subagents** Sửa lỗi cuộc trò chuyện ban đầu bị đánh thức khi cuộc trò chuyện khác đã tiếp quản việc chờ tác nhân phụ bên ngoài (#828)
-
-<details>
-<summary>v2.20.19 / v2.20.0</summary>
 
 ### v2.20.19
 

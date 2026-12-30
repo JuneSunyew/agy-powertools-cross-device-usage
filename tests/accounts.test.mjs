@@ -53,6 +53,25 @@ function createFakeVault(initial = {}, hashOf = v => `H_${String(v)}`) {
   };
 }
 
+test('automatic switching picks the account with the most quota left, counting the week and the plan', async () => {
+  const { planQuotaWeight } = await import('../lib/dashboard.mjs');
+  const now = 1_795_700_000_000;
+  const acct = (id, fiveHour, weekly, tier = { name: 'Google AI Pro' }) => ({
+    id, hasCredential: true, tier,
+    groups: [{ displayName: 'Gemini Models', buckets: [
+      { bucketId: 'gemini-5h', window: '5h', remainingFraction: fiveHour, resetTimeMs: now + 3600_000 },
+      { bucketId: 'gemini-weekly', window: 'weekly', remainingFraction: weekly, resetTimeMs: now + 3 * 86400_000 }
+    ] }]
+  });
+  const order = (...list) => rankAutoSwitchCandidates(list, 'active', 'gemini', now, 0.05, { planWeight: planQuotaWeight }).map(item => item.acct.id);
+  assert.deepEqual(order(acct('low-week', 0.8, 0.4), acct('full-week', 0.8, 0.9)), ['full-week', 'low-week']);
+  assert.deepEqual(order(acct('low-week', 0.81, 0.2), acct('full-week', 0.8, 0.9)), ['full-week', 'low-week']);
+  assert.deepEqual(order(acct('nearly-used', 0.2, 0.9), acct('fresh', 0.95, 0.5)), ['fresh', 'nearly-used']);
+  assert.deepEqual(order(acct('pro', 0.9, 0.9), acct('ultra5', 0.6, 0.6, { name: 'Google AI Ultra 5x' }), acct('ultra20', 0.4, 0.4, { name: 'Google AI Ultra 20x' })), ['ultra20', 'ultra5', 'pro']);
+  assert.deepEqual(order(acct('free', 0.9, 0.9, { id: 'free-tier' }), acct('pro', 0.5, 0.5)), ['pro', 'free']);
+  assert.equal(planQuotaWeight(null), 1);
+});
+
 test('accountBucketStatus, countdowns, and selectAutoSwitchCandidate work accurately without middle dots', () => {
   const now = 1_700_000_000_000;
   const rawOk = { bucketId: 'g-5h', window: '5h', remainingFraction: 0.72, resetTimeMs: now + 3600_000 };
@@ -4543,6 +4562,45 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   assert.equal(panelsSrc.includes('.pt-siwc-'), false);
   assert.equal(panelsSrc.includes('chatgpt-siwc'), false);
   assert.match(panelsSrc, /\.pt-provider-modal\{max-width:520px/);
+});
+
+test('Issue #871: a subagent without a measured context size shows neither 0% nor 100%', () => {
+  const worker = (sessionId, usage) => ({
+    sessionId,
+    role: 'Codex run',
+    status: 'completed',
+    backend: 'codex',
+    model: 'gpt-6.3-astra',
+    permission: 'read-only',
+    contextWindow: { usedTokens: 0, maxTokens: 1_000_000, usedPercent: 0, cachedTokens: 0, newInputTokens: 0, cacheHitPercent: 0, usageSource: 'unavailable' },
+    usage,
+    turns: []
+  });
+  const finished = worker('sub_unknown_1', { inputTokens: 4_220_000, cachedInputTokens: 3_970_000, outputTokens: 0, totalTokens: 4_220_000 });
+  const fresh = worker('sub_fresh_1', { inputTokens: 0, outputTokens: 0, totalTokens: 0 });
+  const status = { ok: true, active: [], recent: [finished, fresh] };
+  const ui = createPanelHarness(null, { enabled: true, language: 'zh-CN', externalSubagents: true }, {
+    externalWorkers: () => status,
+    externalWorkerDetail: id => status.recent.find(item => item.sessionId === id) || null,
+    getExternalWorkerStatus: async () => status
+  });
+
+  const overview = ui.renderOverviewExternalWorkers();
+  assert.equal(ui.find(overview, 'agy-external-worker-row-ctx-sub_unknown_1'), null);
+  assert.equal(ui.collectText(ui.find(overview, 'agy-external-worker-row-tok-sub_unknown_1')).trim(), '4.22M');
+  assert.equal(ui.collectText(ui.find(overview, 'agy-external-worker-row-ctx-sub_fresh_1')).trim(), '0%');
+
+  let tree = ui.renderSubagentWorkspace({ initialSessionId: 'sub_unknown_1' });
+  const trigger = ui.find(tree, 'agy-ext-subagent-ctx-trigger');
+  assert.equal(ui.collectText(trigger).trim(), '4.22M');
+  assert.equal(trigger.props.style.color, 'var(--muted-foreground)');
+  trigger.props.onClick();
+  tree = ui.renderSubagentWorkspace({ initialSessionId: 'sub_unknown_1' });
+  const popover = ui.collectText(ui.find(tree, 'agy-ext-subagent-ctx-popover'));
+  assert.ok(popover.includes('- / 1M'), popover);
+  assert.ok(popover.includes('累计输入'));
+  assert.equal(popover.includes('%'), false, popover);
+  assert.equal(popover.includes('剩余空间'), false);
 });
 
 test('Powertools Subagents Context Ring, Context/Speed popovers, Codex terminal resume copy, and dynamic Codex catalog + per-model effort UI', async () => {

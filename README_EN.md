@@ -198,6 +198,13 @@ sh ./install.sh
 
 Reinstalling keeps saved settings and does not force-close Antigravity. Restart Antigravity after finishing your task; **Powertools** will appear in the left sidebar. On macOS, opening the original app automatically relaunches once with the debug flag when needed, or you can create a direct-launch app at `~/Applications/Antigravity (Powertools).app` from Settings (if pinned to the Dock, the original signed app opens as a separate Dock tile due to macOS bundle ID matching; remove the launcher anytime from **Settings -> System** or by moving it to the Trash).
 
+**If Antigravity cannot get online on the first start and Powertools does not appear** (no TUN or system proxy): Antigravity turns plugins off while it is offline. On Windows, quit Antigravity completely and run this in PowerShell with your own port. Then turn on the built-in proxy in the Powertools account and network settings.
+
+```powershell
+$env:HTTP_PROXY = $env:HTTPS_PROXY = 'http://127.0.0.1:7890'
+Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -ArgumentList '--proxy-server=http://127.0.0.1:7890'
+```
+
 ### Updates and uninstall
 
 - **In-app updates**: Open **Powertools -> Settings -> About -> Check for updates** and click **Install update**. Packages are SHA-256 verified and roll back automatically if startup fails.
@@ -318,6 +325,67 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.20.28
+
+**Features**
+- **plugins** Add Family Usage to the companion plugin directory. It combines usage from the devices in a family group (PR #925)
+
+**Bug Fixes**
+- **accounts** Fix automatic account switching doing nothing after its countdown, without explanation, when other conversations were still running. It now says that it is waiting and switches after they finish
+- **accounts** Automatic switching weighs the 5-hour quota, the weekly quota and the plan, instead of choosing an account with little weekly quota because its 5-hour quota is slightly higher
+- **proxy** Fix a single proxy connection timeout ending a subagent task. The step is now retried automatically (#914)
+- **files** Fix the editor window sometimes staying hidden when opening a file in VS Code or another editor on Windows (#927, PR #932)
+- **wsl** Fix the option to open a file’s folder always opening Documents in WSL (#929)
+- **macos** Fix automatic restarts on macOS and Linux sometimes closing a window that was just opened (#934)
+
+### v2.20.27
+
+**Bug Fixes**
+- **update** Fix in-app updates on Windows failing and returning to the old version when another program is using the plugin folder. If updating to this version still fails, install it manually once (#910)
+- **accounts** Fix accounts sometimes not switching automatically when the message about used up quota is not in English
+- **subagents** Fix the context length of Kimi K3, GLM-5.4, MiniMax M4 and Qwen4 shown too small, which could also compact the conversation too early (#912)
+- **subagents** Fix subagent models from a companion plugin not loading when the plugin starts slowly (#909)
+
+### v2.20.26
+
+**Features**
+- **plugins** Add Token Stats, which shows a breakdown of token usage, to the companion plugin list (PR #895)
+
+**Bug Fixes**
+- **overview** Fix an invisible but clickable area left on the right after collapsing a pinned Overview panel with the shortcut or button (PR #889)
+- **overview** Fix cards repeatedly changing position when used with a companion plugin that also adds cards to Overview (PR #887)
+- **quota** Fix the weekly quota estimate staying at `-` in some cases after quota was used on another device (#896)
+- **wsl** Fix context and speed repeatedly disappearing in the Windows window when another computer connects to WSL over SSH, or when the Linux version of Antigravity runs in WSL (#897)
+- **files** Explain why an Office file outside the current project folder cannot be previewed (#829)
+
+<details>
+<summary>v2.20.25 / v2.20.0</summary>
+
+### v2.20.25
+
+**Bug Fixes**
+- **subagents** Fix finished subagents still waiting, or timing out and losing the result, because a program they started was still running
+- **sidebar** Fix changes to the number of conversations shown per project in the sidebar having no effect on Antigravity 2.43 and later (PR #880)
+
+### v2.20.24
+
+**Bug Fixes**
+- **quota** Fix quota estimates that could still be far too high after a new cycle starts or quota is restored mid-cycle (#885)
+- **updates** Fix updates failing to download through a proxy on some Node.js versions. If updating to this version still fails, turn the proxy off and try again, or install manually (#886)
+- **proxy** Fix HTTPS endpoints entered as an IP address failing to connect through a proxy (#874, PR #876)
+- **subagents** Fix Codex subagents showing the total usage of a run as context usage, which could read 100% (#871)
+
+### v2.20.23
+
+**Bug Fixes**
+- **quota** Fix quota estimates becoming far too high or showing `-` after quota is restored mid-cycle, such as the Christmas reset (#862, #865)
+- **quota** Fix estimates that were too high when quota is charged a few minutes late, which was mistaken for usage on another device (#857)
+- **compatibility** Fix the plugin not appearing and reporting a false incompatibility after startup on slower computers (#858)
+- **fonts** Fix a possible freeze when dragging the scrollbar of the font list (#838)
+- **remote-control** Reduce loading stalls when reading older messages in conversations on other devices (#845)
+- **progress** Fix an old unfinished task list staying in Task Progress after later turns have ended (#864)
+- **sync** Reduce traffic to the sync folder; large histories now sync less often (#850)
+
 ### v2.20.22
 
 **Bug Fixes**
@@ -341,9 +409,6 @@ The extensions below are maintained and published independently by community aut
 - **overview** Fix the Overview panel disappearing after the window moves between displays with different scaling (PR #832)
 - **proxy** Fix password-only proxies losing their password and failing to connect after an in-app restart (PR #827)
 - **subagents** Fix the original conversation being woken when another conversation had taken over waiting on an external subagent (#828)
-
-<details>
-<summary>v2.20.19 / v2.20.0</summary>
 
 ### v2.20.19
 

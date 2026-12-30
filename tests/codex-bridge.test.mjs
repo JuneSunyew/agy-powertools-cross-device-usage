@@ -1,3 +1,4 @@
+import { estimateModelContextWindow } from '../lib/model-context.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
@@ -1183,8 +1184,8 @@ test('runCodexExec streams JSONL events for new and resume runs, preserves exact
     assert.equal(res1.resumeCommand, 'codex resume thr_abc12345');
     assert.equal(res1.text, 'Initial turn complete.');
     assert.equal(res1.contextWindow, 500000);
-    assert.equal(res1.lastInputTokens, 116500);
-    assert.equal(res1.lastCachedTokens, 58250);
+    assert.equal(res1.lastInputTokens, 0);
+    assert.equal(res1.lastCachedTokens, 0);
     assert.equal(res1.usage.inputTokens, 116500);
     assert.equal(res1.usage.cachedInputTokens, 58250);
     assert.equal(res1.usage.outputTokens, 279);
@@ -1464,6 +1465,14 @@ test('inferContextWindowLimit resolves prefixed and case-varied model slugs cons
   assert.equal(inferContextWindowLimit('cpa/GPT-4.1'), 1_000_000);
   assert.equal(inferContextWindowLimit('google/Gemini-2.5-Pro'), 1_000_000);
   assert.equal(inferContextWindowLimit('codex::deepseek/DeepSeek-V4-Chat'), 1_000_000);
+  for (const model of ['opencode/Kimi-K3.1-Pro', 'kimi-k3.2-flash', 'z-ai/glm-5.4', 'MiniMax-M4', 'qwen/qwen4-max']) {
+    assert.equal(inferContextWindowLimit(model), 1_000_000, model);
+    assert.equal(estimateModelContextWindow(model), 1_000_000, model);
+  }
+  for (const [model, limit] of [['kimi-k2.5', 200_000], ['glm-5.3', 200_000], ['qwen3-max', 200_000], ['minimax-m2.7', 128_000]]) {
+    assert.equal(inferContextWindowLimit(model), limit, model);
+    assert.equal(estimateModelContextWindow(model), limit, model);
+  }
   assert.equal(inferContextWindowLimit('deepseek/deepseek-v40'), 128_000);
   assert.equal(inferContextWindowLimit('anthropic/Claude-Sonnet-4'), 200_000);
 });
@@ -2039,6 +2048,66 @@ test('service_tier validation, model catalog discovery, and runCodexExec arg for
     );
   }
   assert.equal(seenArgv.length, 3);
+});
+
+test('Issue #871: cumulative Codex turn usage is not reported as the context size', async t => {
+  const tmp = makeTempDir('agy-codex-871-');
+  t.after(() => tmp.clean());
+  const run = (events, options = {}) => runCodexExec({
+    binPath: '/usr/local/bin/codex',
+    prompt: 'x',
+    cwd: tmp.dir,
+    home: tmp.dir,
+    codexHome: join(tmp.dir, '.codex'),
+    ephemeral: true,
+    ...options,
+    spawnFn: () => {
+      const child = new EventEmitter();
+      child.stdout = new PassThrough();
+      child.stderr = new PassThrough();
+      child.stdin = new PassThrough();
+      child.exitCode = null;
+      child.kill = () => {};
+      child.stdin.end = (_d, _e, cb) => {
+        if (typeof cb === 'function') cb(null);
+        setImmediate(() => {
+          child.stdout.end(events.map(event => JSON.stringify(event)).join('\n') + '\n');
+          child.exitCode = 0;
+          child.emit('close', 0);
+        });
+      };
+      return child;
+    }
+  });
+  const message = { type: 'item.completed', item: { type: 'agent_message', text: 'done' } };
+  const completed = (input, cached) => ({ type: 'turn.completed', usage: { input_tokens: input, cached_input_tokens: cached, output_tokens: 10 } });
+  const command = { type: 'item.completed', item: { id: 'c1', type: 'command_execution', command: 'ls', exit_code: 0 } };
+
+  const multi = await run([command, message, completed(4_224_882, 3_970_000)]);
+  assert.equal(multi.usage.inputTokens, 4_224_882);
+  assert.equal(multi.lastInputTokens, 0);
+  assert.equal(multi.lastCachedTokens, 0);
+  assert.equal(multi.codexContextWindow, null);
+
+  // A tool that never completed, or an edit without listed files, still means several requests.
+  assert.equal((await run([{ type: 'item.started', item: { id: 'c1', type: 'command_execution' } }, message, completed(900, 0)])).lastInputTokens, 0);
+  assert.equal((await run([{ type: 'item.completed', item: { type: 'file_change', changes: [] } }, message, completed(900, 0)])).lastInputTokens, 0);
+
+  const single = await run([{ type: 'item.completed', item: { type: 'reasoning', text: 'hm' } }, message, completed(12_000, 2_000)]);
+  assert.equal(single.lastInputTokens, 12_000);
+  assert.equal(single.lastCachedTokens, 2_000);
+
+  // After a resume the reported usage also contains the earlier turns.
+  assert.equal((await run([message, completed(50_000, 0)], { ephemeral: false, sessionId: 'thr_resume_871' })).lastInputTokens, 0);
+
+  const measured = await run([
+    command,
+    { type: 'token_count', info: { last_token_usage: { input_tokens: 180_000 }, total_token_usage: { input_tokens: 4_224_882 }, model_context_window: 1_000_000 } },
+    message,
+    completed(4_224_882, 0)
+  ]);
+  assert.equal(measured.codexContextWindow.usedTokens, 180_000);
+  assert.equal(measured.codexContextWindow.usedPercent, 18);
 });
 
 test('Issue #307: runCodexExec forwards --image and --ephemeral, disables rollout/resumeCommand when ephemeral, and rejects invalid inputs', async t => {
