@@ -325,6 +325,17 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 
 ## Registro de cambios
 
+### v2.20.29
+
+**Novedades**
+- **plugins** Se añaden al directorio de complementos Mobile Web (usar Antigravity del ordenador desde el navegador del móvil) y ZMemory (memoria del proyecto en Markdown) (PR #863, PR #931)
+
+**Correcciones**
+- **context** Se corrige que faltaran las categorías de contexto y que la velocidad pudiera quedarse en una solicitud antigua al ver una conversación de otro ordenador (#936)
+- **sidebar** Se corrige que la tarjeta propia de Antigravity se viera un instante detrás de la tarjeta de la barra lateral (#938)
+- **requests** Se corrigen los textos superpuestos en la tabla de solicitudes en algunos idiomas (#939, PR #940)
+- **files** Se corrige que la vista previa de CSV separara mal las columnas cuando una celda contiene saltos de línea (PR #935)
+
 ### v2.20.28
 
 **Novedades**
@@ -346,6 +357,9 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **subagents** Se corrige la longitud de contexto demasiado pequeña de Kimi K3, GLM-5.4, MiniMax M4 y Qwen4, que también podía compactar la conversación demasiado pronto (#912)
 - **subagents** Se corrige que no se cargaran los modelos de subagentes de un plugin complementario cuando este tarda en iniciarse (#909)
 
+<details>
+<summary>v2.20.26 / v2.20.0</summary>
+
 ### v2.20.26
 
 **Novedades**
@@ -357,9 +371,6 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **quota** Se corrige que la estimación de la cuota semanal pudiera quedarse en `-` tras usar la cuota en otro dispositivo (#896)
 - **wsl** Se corrige que el contexto y la velocidad desaparecieran repetidamente en la ventana de Windows cuando otro equipo se conecta a WSL por SSH, o al ejecutar la versión de Linux de Antigravity en WSL (#897)
 - **files** Se indica el motivo cuando no se puede previsualizar un archivo de Office fuera de la carpeta del proyecto actual (#829)
-
-<details>
-<summary>v2.20.25 / v2.20.0</summary>
 
 ### v2.20.25
 

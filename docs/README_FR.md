@@ -325,6 +325,17 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 
 ## Historique des versions
 
+### v2.20.29
+
+**Nouveautés**
+- **plugins** Ajout au répertoire des plugins compagnons de Mobile Web (utiliser Antigravity sur l’ordinateur depuis le navigateur du téléphone) et de ZMemory (mémoire de projet en Markdown) (PR #863, PR #931)
+
+**Corrections**
+- **context** Correction des catégories de contexte manquantes et d’une vitesse parfois figée sur une ancienne requête pour les conversations d’un autre ordinateur (#936)
+- **sidebar** Correction de la carte d’origine d’Antigravity brièvement visible derrière la carte de survol de la barre latérale (#938)
+- **requests** Correction des textes qui se chevauchaient dans le tableau des requêtes dans certaines langues (#939, PR #940)
+- **files** Correction des aperçus CSV qui séparaient mal les colonnes lorsqu’une cellule contient des retours à la ligne (PR #935)
+
 ### v2.20.28
 
 **Nouveautés**
@@ -346,6 +357,9 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 - **subagents** Correction de la longueur de contexte trop faible affichée pour Kimi K3, GLM-5.4, MiniMax M4 et Qwen4, qui pouvait aussi provoquer une compression trop précoce (#912)
 - **subagents** Correction des modèles de sous-agents d’un plugin compagnon qui ne se chargeaient pas lorsque celui-ci démarre lentement (#909)
 
+<details>
+<summary>v2.20.26 / v2.20.0</summary>
+
 ### v2.20.26
 
 **Nouveautés**
@@ -357,9 +371,6 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 - **quota** Correction de l’estimation du quota hebdomadaire qui pouvait rester à `-` après une utilisation sur un autre appareil (#896)
 - **wsl** Correction du contexte et de la vitesse qui disparaissaient à répétition dans la fenêtre Windows lorsqu’un autre ordinateur se connecte à WSL en SSH, ou lorsque la version Linux d’Antigravity s’exécute dans WSL (#897)
 - **files** La raison est indiquée lorsqu’un fichier Office situé hors du dossier du projet actuel ne peut pas être prévisualisé (#829)
-
-<details>
-<summary>v2.20.25 / v2.20.0</summary>
 
 ### v2.20.25
 

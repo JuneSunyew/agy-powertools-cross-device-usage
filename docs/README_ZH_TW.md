@@ -325,6 +325,17 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 更新日誌
 
+### v2.20.29
+
+**新功能**
+- **plugins** 伴生外掛目錄新增 Mobile Web（用手機瀏覽器操作電腦上的 Antigravity）和 ZMemory（用 Markdown 儲存專案記憶） (PR #863, PR #931)
+
+**問題修復**
+- **context** 修復查看另一台電腦上的對話時，上下文不顯示分類明細，以及速度可能停在舊請求的問題 (#936)
+- **sidebar** 修復滑鼠停在側欄對話上時，懸浮卡片後面短暫露出原版卡片的問題 (#938)
+- **requests** 修復部分語言下，請求事件表格的文字互相重疊的問題 (#939, PR #940)
+- **files** 修復預覽 CSV 時，儲存格內有換行可能導致分欄錯誤的問題 (PR #935)
+
 ### v2.20.28
 
 **新功能**
@@ -346,6 +357,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **subagents** 修復 Kimi K3、GLM-5.4、MiniMax M4 和 Qwen4 的上下文長度被顯示得過小，並可能過早壓縮的問題 (#912)
 - **subagents** 修復伴生外掛啟動較慢時，它的子智能體模型清單無法載入的問題 (#909)
 
+<details>
+<summary>v2.20.26 / v2.20.0</summary>
+
 ### v2.20.26
 
 **新功能**
@@ -357,9 +371,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **quota** 修復在其他裝置上用過額度後，週額度推算可能一直顯示 `-` 的問題 (#896)
 - **wsl** 修復從其他電腦透過 SSH 連線 WSL，或在 WSL 中執行 Linux 版 Antigravity 時，Windows 視窗的上下文和速度反覆消失的問題 (#897)
 - **files** 無法預覽目前專案資料夾以外的 Office 檔案時，會說明具體原因 (#829)
-
-<details>
-<summary>v2.20.25 / v2.20.0</summary>
 
 ### v2.20.25
 

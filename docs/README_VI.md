@@ -325,6 +325,17 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 
 ## Lịch sử phiên bản
 
+### v2.20.29
+
+**Tính năng mới**
+- **plugins** Thêm vào danh mục plugin đồng hành Mobile Web (dùng Antigravity trên máy tính từ trình duyệt điện thoại) và ZMemory (lưu bộ nhớ dự án bằng Markdown) (PR #863, PR #931)
+
+**Sửa lỗi**
+- **context** Sửa lỗi thiếu phân loại ngữ cảnh và tốc độ có thể dừng ở yêu cầu cũ khi xem cuộc trò chuyện trên máy tính khác (#936)
+- **sidebar** Sửa lỗi thẻ gốc của Antigravity hiện ra thoáng qua phía sau thẻ xem trước ở thanh bên (#938)
+- **requests** Sửa lỗi chữ chồng lên nhau trong bảng yêu cầu ở một số ngôn ngữ (#939, PR #940)
+- **files** Sửa lỗi xem trước CSV chia cột sai khi trong ô có xuống dòng (PR #935)
+
 ### v2.20.28
 
 **Tính năng mới**
@@ -346,6 +357,9 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **subagents** Sửa lỗi độ dài ngữ cảnh của Kimi K3, GLM-5.4, MiniMax M4 và Qwen4 hiển thị quá nhỏ và có thể bị nén quá sớm (#912)
 - **subagents** Sửa lỗi không tải được danh sách mô hình tác tử phụ của plugin đồng hành khi plugin khởi động chậm (#909)
 
+<details>
+<summary>v2.20.26 / v2.20.0</summary>
+
 ### v2.20.26
 
 **Tính năng mới**
@@ -357,9 +371,6 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **quota** Sửa lỗi ước tính hạn mức tuần có thể luôn hiển thị `-` sau khi dùng hạn mức trên thiết bị khác (#896)
 - **wsl** Sửa lỗi ngữ cảnh và tốc độ liên tục biến mất trong cửa sổ Windows khi máy khác kết nối tới WSL qua SSH, hoặc khi chạy Antigravity bản Linux trong WSL (#897)
 - **files** Nêu rõ lý do khi không thể xem trước tệp Office nằm ngoài thư mục dự án hiện tại (#829)
-
-<details>
-<summary>v2.20.25 / v2.20.0</summary>
 
 ### v2.20.25
 

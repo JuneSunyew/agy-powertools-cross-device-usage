@@ -325,6 +325,17 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 
 ## Changelog
 
+### v2.20.29
+
+**Neue Funktionen**
+- **plugins** Mobile Web (Antigravity auf dem Computer im Smartphone-Browser bedienen) und ZMemory (Projektgedächtnis in Markdown-Dateien) im Verzeichnis der Begleit-Plugins ergänzt (PR #863, PR #931)
+
+**Fehlerbehebungen**
+- **context** Behoben, dass bei Unterhaltungen auf einem anderen Computer die Kontextkategorien fehlten und die Geschwindigkeit bei einer alten Anfrage stehen bleiben konnte (#936)
+- **sidebar** Behoben, dass die Antigravity-eigene Karte kurz hinter der Vorschaukarte in der Seitenleiste zu sehen war (#938)
+- **requests** Überlappende Texte in der Anfragetabelle in einigen Sprachen behoben (#939, PR #940)
+- **files** Behoben, dass CSV-Vorschauen Spalten falsch trennten, wenn eine Zelle Zeilenumbrüche enthält (PR #935)
+
 ### v2.20.28
 
 **Neue Funktionen**
@@ -346,6 +357,9 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **subagents** Zu klein angezeigte Kontextlänge von Kimi K3, GLM-5.4, MiniMax M4 und Qwen4 behoben, die auch zu früher Komprimierung führen konnte (#912)
 - **subagents** Behoben, dass die Subagent-Modelle eines Begleit-Plugins nicht geladen wurden, wenn das Plugin langsam startet (#909)
 
+<details>
+<summary>v2.20.26 / v2.20.0</summary>
+
 ### v2.20.26
 
 **Neue Funktionen**
@@ -357,9 +371,6 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **quota** Behoben, dass die Schätzung des Wochenkontingents nach Nutzung auf einem anderen Gerät teilweise bei `-` blieb (#896)
 - **wsl** Behoben, dass Kontext und Geschwindigkeit im Windows-Fenster wiederholt verschwanden, wenn sich ein anderer Computer per SSH mit WSL verband oder die Linux-Version von Antigravity in WSL lief (#897)
 - **files** Zeigt den Grund an, wenn eine Office-Datei außerhalb des aktuellen Projektordners nicht in der Vorschau geöffnet werden kann (#829)
-
-<details>
-<summary>v2.20.25 / v2.20.0</summary>
 
 ### v2.20.25
 

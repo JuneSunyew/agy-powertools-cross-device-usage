@@ -325,6 +325,17 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 変更履歴
 
+### v2.20.29
+
+**新機能**
+- **plugins** コンパニオンプラグイン一覧に Mobile Web（スマートフォンのブラウザーから PC の Antigravity を操作）と ZMemory（Markdown でプロジェクトの記憶を保存）を追加 (PR #863, PR #931)
+
+**不具合修正**
+- **context** 別のコンピューターの会話を表示すると、コンテキストの内訳が表示されず、速度が古いリクエストのままになることがある問題を修正 (#936)
+- **sidebar** サイドバーの会話にカーソルを合わせると、ホバーカードの後ろに標準のカードが一瞬見える問題を修正 (#938)
+- **requests** 一部の言語で、リクエスト一覧の文字が重なる問題を修正 (#939, PR #940)
+- **files** セル内に改行がある CSV をプレビューすると、列が正しく分割されないことがある問題を修正 (PR #935)
+
 ### v2.20.28
 
 **新機能**
@@ -346,6 +357,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **subagents** Kimi K3、GLM-5.4、MiniMax M4、Qwen4 のコンテキスト長が小さく表示され、早すぎる圧縮が起こることがある問題を修正 (#912)
 - **subagents** コンパニオンプラグインの起動が遅いと、そのサブエージェントのモデル一覧を読み込めない問題を修正 (#909)
 
+<details>
+<summary>v2.20.26 / v2.20.0</summary>
+
 ### v2.20.26
 
 **新機能**
@@ -357,9 +371,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **quota** 別のデバイスでクォータを使った後、週間クォータの推定が `-` のままになることがある問題を修正 (#896)
 - **wsl** 別のパソコンから SSH で WSL に接続したときや、WSL で Linux 版 Antigravity を実行したときに、Windows のウィンドウでコンテキストと速度の表示が繰り返し消える問題を修正 (#897)
 - **files** 現在のプロジェクトフォルダー外の Office ファイルをプレビューできない場合に、その理由を表示します (#829)
-
-<details>
-<summary>v2.20.25 / v2.20.0</summary>
 
 ### v2.20.25
 

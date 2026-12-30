@@ -325,6 +325,17 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 
 ## Registro de alterações
 
+### v2.20.29
+
+**Novidades**
+- **plugins** Mobile Web (usar o Antigravity do computador pelo navegador do celular) e ZMemory (memória do projeto em Markdown) adicionados ao diretório de plugins complementares (PR #863, PR #931)
+
+**Correções**
+- **context** Corrigidas as categorias de contexto ausentes e a velocidade que podia ficar em uma solicitação antiga ao ver uma conversa de outro computador (#936)
+- **sidebar** Corrigido o cartão do próprio Antigravity que aparecia por um instante atrás do cartão da barra lateral (#938)
+- **requests** Corrigidos os textos sobrepostos na tabela de solicitações em alguns idiomas (#939, PR #940)
+- **files** Corrigida a prévia de CSV que separava colunas incorretamente quando uma célula tinha quebras de linha (PR #935)
+
 ### v2.20.28
 
 **Novidades**
@@ -346,6 +357,9 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 - **subagents** Corrigido o tamanho de contexto pequeno demais do Kimi K3, GLM-5.4, MiniMax M4 e Qwen4, que também podia compactar a conversa cedo demais (#912)
 - **subagents** Corrigida a lista de modelos de subagentes de um plugin complementar que não carregava quando ele demora a iniciar (#909)
 
+<details>
+<summary>v2.20.26 / v2.20.0</summary>
+
 ### v2.20.26
 
 **Novidades**
@@ -357,9 +371,6 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 - **quota** Corrigida a estimativa da cota semanal que podia permanecer em `-` após o uso em outro dispositivo (#896)
 - **wsl** Corrigido o desaparecimento repetido do contexto e da velocidade na janela do Windows quando outro computador se conecta ao WSL por SSH, ou quando a versão Linux do Antigravity é executada no WSL (#897)
 - **files** O motivo é informado quando um arquivo do Office fora da pasta do projeto atual não pode ser pré-visualizado (#829)
-
-<details>
-<summary>v2.20.25 / v2.20.0</summary>
 
 ### v2.20.25
 

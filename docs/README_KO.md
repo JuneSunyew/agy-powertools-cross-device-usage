@@ -325,6 +325,17 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 변경 이력
 
+### v2.20.29
+
+**새 기능**
+- **plugins** 동반 플러그인 목록에 Mobile Web(휴대폰 브라우저로 컴퓨터의 Antigravity 사용)과 ZMemory(Markdown으로 프로젝트 기억 저장)를 추가했습니다 (PR #863, PR #931)
+
+**버그 수정**
+- **context** 다른 컴퓨터의 대화를 볼 때 컨텍스트 분류가 표시되지 않고 속도가 이전 요청에 머물 수 있던 문제를 수정했습니다 (#936)
+- **sidebar** 사이드바 대화에 마우스를 올리면 미리보기 카드 뒤에 기본 카드가 잠깐 보이던 문제를 수정했습니다 (#938)
+- **requests** 일부 언어에서 요청 표의 글자가 겹치던 문제를 수정했습니다 (#939, PR #940)
+- **files** 셀에 줄바꿈이 있는 CSV를 미리 볼 때 열이 잘못 나뉠 수 있던 문제를 수정했습니다 (PR #935)
+
 ### v2.20.28
 
 **새 기능**
@@ -346,6 +357,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **subagents** Kimi K3, GLM-5.4, MiniMax M4, Qwen4의 컨텍스트 길이가 너무 작게 표시되고 너무 일찍 압축될 수 있는 문제 수정 (#912)
 - **subagents** 컴패니언 플러그인이 느리게 시작될 때 해당 서브에이전트 모델 목록을 불러오지 못하는 문제 수정 (#909)
 
+<details>
+<summary>v2.20.26 / v2.20.0</summary>
+
 ### v2.20.26
 
 **새 기능**
@@ -357,9 +371,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **quota** 다른 기기에서 할당량을 사용한 뒤 주간 할당량 추정이 계속 `-`로 표시될 수 있는 문제 수정 (#896)
 - **wsl** 다른 컴퓨터에서 SSH로 WSL에 연결하거나 WSL에서 Linux용 Antigravity를 실행할 때 Windows 창의 컨텍스트와 속도 표시가 반복해서 사라지는 문제 수정 (#897)
 - **files** 현재 프로젝트 폴더 밖의 Office 파일을 미리 볼 수 없을 때 그 이유를 표시 (#829)
-
-<details>
-<summary>v2.20.25 / v2.20.0</summary>
 
 ### v2.20.25
 

@@ -325,6 +325,17 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.20.29
+
+**Features**
+- **plugins** Add Mobile Web (use Antigravity on your computer from a phone browser) and ZMemory (project memory in Markdown files) to the companion plugin directory (PR #863, PR #931)
+
+**Bug Fixes**
+- **context** Fix missing context categories, and a speed reading that could stay on an old request, when viewing a conversation on another computer (#936)
+- **sidebar** Fix Antigravity’s own card briefly showing behind the hover card in the sidebar (#938)
+- **requests** Fix overlapping text in the Requests table in some languages (#939, PR #940)
+- **files** Fix CSV previews splitting columns incorrectly when a cell contains line breaks (PR #935)
+
 ### v2.20.28
 
 **Features**
@@ -346,6 +357,9 @@ The extensions below are maintained and published independently by community aut
 - **subagents** Fix the context length of Kimi K3, GLM-5.4, MiniMax M4 and Qwen4 shown too small, which could also compact the conversation too early (#912)
 - **subagents** Fix subagent models from a companion plugin not loading when the plugin starts slowly (#909)
 
+<details>
+<summary>v2.20.26 / v2.20.0</summary>
+
 ### v2.20.26
 
 **Features**
@@ -357,9 +371,6 @@ The extensions below are maintained and published independently by community aut
 - **quota** Fix the weekly quota estimate staying at `-` in some cases after quota was used on another device (#896)
 - **wsl** Fix context and speed repeatedly disappearing in the Windows window when another computer connects to WSL over SSH, or when the Linux version of Antigravity runs in WSL (#897)
 - **files** Explain why an Office file outside the current project folder cannot be previewed (#829)
-
-<details>
-<summary>v2.20.25 / v2.20.0</summary>
 
 ### v2.20.25
 
