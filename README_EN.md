@@ -325,6 +325,14 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.20.30
+
+**Bug Fixes**
+- **subagents** Fix the sidebar showing too few subtasks while Swarm workers wait for background jobs (PR #948)
+- **subagents** Fix the Codex subagent panel showing the same text twice after a tool call (#945, PR #946)
+- **requests** Fix the Requests table needing sideways scrolling in narrow windows (#950)
+- **files** Fix CSV previews putting the rest of the file into one cell when a cell contains a quotation mark (PR #944)
+
 ### v2.20.29
 
 **Features**
@@ -349,6 +357,9 @@ The extensions below are maintained and published independently by community aut
 - **wsl** Fix the option to open a file’s folder always opening Documents in WSL (#929)
 - **macos** Fix automatic restarts on macOS and Linux sometimes closing a window that was just opened (#934)
 
+<details>
+<summary>v2.20.27 / v2.20.0</summary>
+
 ### v2.20.27
 
 **Bug Fixes**
@@ -356,9 +367,6 @@ The extensions below are maintained and published independently by community aut
 - **accounts** Fix accounts sometimes not switching automatically when the message about used up quota is not in English
 - **subagents** Fix the context length of Kimi K3, GLM-5.4, MiniMax M4 and Qwen4 shown too small, which could also compact the conversation too early (#912)
 - **subagents** Fix subagent models from a companion plugin not loading when the plugin starts slowly (#909)
-
-<details>
-<summary>v2.20.26 / v2.20.0</summary>
 
 ### v2.20.26
 

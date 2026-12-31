@@ -325,6 +325,14 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 
 ## Registro de cambios
 
+### v2.20.30
+
+**Correcciones**
+- **subagents** Se corrige que la barra lateral mostrara menos subtareas de las reales mientras los miembros de Swarm esperan tareas en segundo plano (PR #948)
+- **subagents** Se corrige que el panel del subagente de Codex mostrara dos veces el mismo texto tras usar una herramienta (#945, PR #946)
+- **requests** Se corrige que la tabla de solicitudes obligara a desplazarse en horizontal en ventanas estrechas (#950)
+- **files** Se corrige que la vista previa de CSV metiera el resto del archivo en una sola celda cuando una celda contiene comillas (PR #944)
+
 ### v2.20.29
 
 **Novedades**
@@ -349,6 +357,9 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **wsl** Se corrige que en WSL la opción de abrir la carpeta de un archivo abriera siempre Documentos (#929)
 - **macos** Se corrige que los reinicios automáticos en macOS y Linux cerraran a veces una ventana recién abierta (#934)
 
+<details>
+<summary>v2.20.27 / v2.20.0</summary>
+
 ### v2.20.27
 
 **Correcciones**
@@ -356,9 +367,6 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **accounts** Se corrige que la cuenta a veces no cambiara automáticamente cuando el mensaje de cuota agotada no está en inglés
 - **subagents** Se corrige la longitud de contexto demasiado pequeña de Kimi K3, GLM-5.4, MiniMax M4 y Qwen4, que también podía compactar la conversación demasiado pronto (#912)
 - **subagents** Se corrige que no se cargaran los modelos de subagentes de un plugin complementario cuando este tarda en iniciarse (#909)
-
-<details>
-<summary>v2.20.26 / v2.20.0</summary>
 
 ### v2.20.26
 

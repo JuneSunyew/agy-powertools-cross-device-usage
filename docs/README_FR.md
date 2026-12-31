@@ -325,6 +325,14 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 
 ## Historique des versions
 
+### v2.20.30
+
+**Corrections**
+- **subagents** Correction du nombre de sous-tâches trop bas dans la barre latérale lorsque des membres Swarm attendent des tâches en arrière-plan (PR #948)
+- **subagents** Correction du panneau de sous-agent Codex qui affichait deux fois le même texte après un appel d’outil (#945, PR #946)
+- **requests** Correction du tableau des requêtes qui imposait un défilement horizontal dans les fenêtres étroites (#950)
+- **files** Correction des aperçus CSV qui plaçaient la suite du fichier dans une seule cellule lorsqu’une cellule contient un guillemet (PR #944)
+
 ### v2.20.29
 
 **Nouveautés**
@@ -349,6 +357,9 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 - **wsl** Correction de l’ouverture du dossier contenant un fichier, qui ouvrait toujours Documents sous WSL (#929)
 - **macos** Correction des redémarrages automatiques qui fermaient parfois une fenêtre venant d’être ouverte sous macOS et Linux (#934)
 
+<details>
+<summary>v2.20.27 / v2.20.0</summary>
+
 ### v2.20.27
 
 **Corrections**
@@ -356,9 +367,6 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 - **accounts** Correction du compte qui pouvait ne pas changer automatiquement lorsque le message de quota épuisé n’est pas en anglais
 - **subagents** Correction de la longueur de contexte trop faible affichée pour Kimi K3, GLM-5.4, MiniMax M4 et Qwen4, qui pouvait aussi provoquer une compression trop précoce (#912)
 - **subagents** Correction des modèles de sous-agents d’un plugin compagnon qui ne se chargeaient pas lorsque celui-ci démarre lentement (#909)
-
-<details>
-<summary>v2.20.26 / v2.20.0</summary>
 
 ### v2.20.26
 

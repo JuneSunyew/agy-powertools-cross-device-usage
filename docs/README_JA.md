@@ -325,6 +325,14 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 変更履歴
 
+### v2.20.30
+
+**不具合修正**
+- **subagents** Swarm メンバーがバックグラウンドタスクを待っている間、サイドバーのサブタスク数が少なく表示される問題を修正 (PR #948)
+- **subagents** Codex サブエージェントのパネルで、ツール呼び出しの後に同じ文章が 2 回表示される問題を修正 (#945, PR #946)
+- **requests** ウィンドウの幅が狭いと、リクエスト一覧を横にスクロールしないと全体を見られない問題を修正 (#950)
+- **files** セル内に引用符がある CSV をプレビューすると、以降の内容が 1 つのセルにまとまる問題を修正 (PR #944)
+
 ### v2.20.29
 
 **新機能**
@@ -349,6 +357,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **wsl** WSL でファイルの保存先フォルダーを開くと、常に「ドキュメント」が開く問題を修正 (#929)
 - **macos** macOS と Linux の自動再起動で、開いたばかりのウィンドウまで閉じることがある問題を修正 (#934)
 
+<details>
+<summary>v2.20.27 / v2.20.0</summary>
+
 ### v2.20.27
 
 **不具合修正**
@@ -356,9 +367,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **accounts** クォータを使い切ったときのメッセージが英語でない場合、アカウントが自動で切り替わらないことがある問題を修正
 - **subagents** Kimi K3、GLM-5.4、MiniMax M4、Qwen4 のコンテキスト長が小さく表示され、早すぎる圧縮が起こることがある問題を修正 (#912)
 - **subagents** コンパニオンプラグインの起動が遅いと、そのサブエージェントのモデル一覧を読み込めない問題を修正 (#909)
-
-<details>
-<summary>v2.20.26 / v2.20.0</summary>
 
 ### v2.20.26
 

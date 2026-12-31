@@ -325,6 +325,14 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 更新日誌
 
+### v2.20.30
+
+**問題修復**
+- **subagents** 修復 Swarm 成員等待背景任務時，側欄顯示的子任務數量偏少的問題 (PR #948)
+- **subagents** 修復 Codex 子智慧體面板在呼叫工具後，把同一段文字顯示兩遍的問題 (#945, PR #946)
+- **requests** 修復視窗較窄時，請求事件表格需要左右捲動才能看全的問題 (#950)
+- **files** 修復預覽 CSV 時，儲存格內有引號會讓後面的內容擠進同一格的問題 (PR #944)
+
 ### v2.20.29
 
 **新功能**
@@ -349,6 +357,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **wsl** 修復在 WSL 中點擊「開啟所在資料夾」時，總是開啟「文件」資料夾的問題 (#929)
 - **macos** 修復 macOS 和 Linux 上自動重新啟動時，可能把剛開啟的新視窗一起關掉的問題 (#934)
 
+<details>
+<summary>v2.20.27 / v2.20.0</summary>
+
 ### v2.20.27
 
 **問題修復**
@@ -356,9 +367,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **accounts** 修復額度用完的提示不是英文時，可能不會自動切換帳號的問題
 - **subagents** 修復 Kimi K3、GLM-5.4、MiniMax M4 和 Qwen4 的上下文長度被顯示得過小，並可能過早壓縮的問題 (#912)
 - **subagents** 修復伴生外掛啟動較慢時，它的子智能體模型清單無法載入的問題 (#909)
-
-<details>
-<summary>v2.20.26 / v2.20.0</summary>
 
 ### v2.20.26
 

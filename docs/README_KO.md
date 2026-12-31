@@ -325,6 +325,14 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 변경 이력
 
+### v2.20.30
+
+**버그 수정**
+- **subagents** Swarm 구성원이 백그라운드 작업을 기다리는 동안 사이드바의 하위 작업 수가 적게 표시되던 문제를 수정했습니다 (PR #948)
+- **subagents** Codex 하위 에이전트 패널에서 도구 호출 후 같은 글이 두 번 표시되던 문제를 수정했습니다 (#945, PR #946)
+- **requests** 창이 좁을 때 요청 표를 가로로 스크롤해야 하던 문제를 수정했습니다 (#950)
+- **files** 셀에 따옴표가 있는 CSV를 미리 볼 때 이후 내용이 한 셀에 몰리던 문제를 수정했습니다 (PR #944)
+
 ### v2.20.29
 
 **새 기능**
@@ -349,6 +357,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **wsl** WSL에서 파일이 있는 폴더를 열면 항상 문서 폴더가 열리던 문제를 수정했습니다 (#929)
 - **macos** macOS와 Linux에서 자동으로 다시 시작할 때 방금 연 창까지 닫힐 수 있던 문제를 수정했습니다 (#934)
 
+<details>
+<summary>v2.20.27 / v2.20.0</summary>
+
 ### v2.20.27
 
 **버그 수정**
@@ -356,9 +367,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **accounts** 할당량 소진 메시지가 영어가 아닐 때 계정이 자동으로 전환되지 않을 수 있는 문제 수정
 - **subagents** Kimi K3, GLM-5.4, MiniMax M4, Qwen4의 컨텍스트 길이가 너무 작게 표시되고 너무 일찍 압축될 수 있는 문제 수정 (#912)
 - **subagents** 컴패니언 플러그인이 느리게 시작될 때 해당 서브에이전트 모델 목록을 불러오지 못하는 문제 수정 (#909)
-
-<details>
-<summary>v2.20.26 / v2.20.0</summary>
 
 ### v2.20.26
 
