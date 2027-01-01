@@ -325,6 +325,12 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 
 ## Sürüm Notları
 
+### v2.20.31
+
+**Hata Düzeltmeleri**
+- **ai** Yapay zekâ hizmeti yalnızca akışlı çıktıyı desteklediğinde veya önce düşünen bazı modellerde niyet tahmini ve istem geliştirmenin sonuç vermemesi düzeltildi (#952, PR #953)
+- **privacy** Yapıştırılan isteklerdeki çerezlerin ve bazı oturum belirteçlerinin yapay zekâ hizmetine gönderilmeden önce gizlenmemesi düzeltildi (#955, PR #956)
+
 ### v2.20.30
 
 **Hata Düzeltmeleri**
@@ -344,6 +350,9 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 - **requests** Bazı dillerde istek tablosundaki metinlerin üst üste binmesi düzeltildi (#939, PR #940)
 - **files** Hücrede satır sonu olduğunda CSV önizlemesinin sütunları yanlış ayırması düzeltildi (PR #935)
 
+<details>
+<summary>v2.20.28 / v2.20.0</summary>
+
 ### v2.20.28
 
 **Yeni Özellikler**
@@ -356,9 +365,6 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 - **files** Windows’ta bir dosya VS Code veya başka bir düzenleyicide açılırken pencerenin bazen gizli kalması düzeltildi (#927, PR #932)
 - **wsl** WSL’de bir dosyanın klasörünü açma seçeneğinin her zaman Belgeler klasörünü açması düzeltildi (#929)
 - **macos** macOS ve Linux’ta otomatik yeniden başlatmanın bazen yeni açılan pencereyi kapatması düzeltildi (#934)
-
-<details>
-<summary>v2.20.27 / v2.20.0</summary>
 
 ### v2.20.27
 

@@ -325,6 +325,12 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 
 ## Historique des versions
 
+### v2.20.31
+
+**Corrections**
+- **ai** Correction de la prédiction d’intention et de l’amélioration de prompt qui ne renvoyaient rien lorsque le service d’IA n’accepte que le streaming, ou avec certains modèles qui réfléchissent d’abord (#952, PR #953)
+- **privacy** Correction des cookies et de certains jetons de connexion qui n’étaient pas masqués dans les requêtes collées avant l’envoi au service d’IA (#955, PR #956)
+
 ### v2.20.30
 
 **Corrections**
@@ -344,6 +350,9 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 - **requests** Correction des textes qui se chevauchaient dans le tableau des requêtes dans certaines langues (#939, PR #940)
 - **files** Correction des aperçus CSV qui séparaient mal les colonnes lorsqu’une cellule contient des retours à la ligne (PR #935)
 
+<details>
+<summary>v2.20.28 / v2.20.0</summary>
+
 ### v2.20.28
 
 **Nouveautés**
@@ -356,9 +365,6 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 - **files** Correction de la fenêtre de l’éditeur parfois masquée à l’ouverture d’un fichier dans VS Code ou un autre éditeur sous Windows (#927, PR #932)
 - **wsl** Correction de l’ouverture du dossier contenant un fichier, qui ouvrait toujours Documents sous WSL (#929)
 - **macos** Correction des redémarrages automatiques qui fermaient parfois une fenêtre venant d’être ouverte sous macOS et Linux (#934)
-
-<details>
-<summary>v2.20.27 / v2.20.0</summary>
 
 ### v2.20.27
 
