@@ -325,6 +325,12 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 更新日誌
 
+### v2.20.31
+
+**問題修復**
+- **ai** 修復 AI 服務只支援串流輸出，或使用部分會先思考的模型時，意圖預測和提示詞增強沒有結果的問題 (#952, PR #953)
+- **privacy** 修復貼上的請求中帶有 Cookie 或部分登入權杖時，傳送給 AI 服務前沒有遮蔽的問題 (#955, PR #956)
+
 ### v2.20.30
 
 **問題修復**
@@ -344,6 +350,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **requests** 修復部分語言下，請求事件表格的文字互相重疊的問題 (#939, PR #940)
 - **files** 修復預覽 CSV 時，儲存格內有換行可能導致分欄錯誤的問題 (PR #935)
 
+<details>
+<summary>v2.20.28 / v2.20.0</summary>
+
 ### v2.20.28
 
 **新功能**
@@ -356,9 +365,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **files** 修復 Windows 上用 VS Code 等編輯器開啟檔案時，編輯器視窗可能不顯示的問題 (#927, PR #932)
 - **wsl** 修復在 WSL 中點擊「開啟所在資料夾」時，總是開啟「文件」資料夾的問題 (#929)
 - **macos** 修復 macOS 和 Linux 上自動重新啟動時，可能把剛開啟的新視窗一起關掉的問題 (#934)
-
-<details>
-<summary>v2.20.27 / v2.20.0</summary>
 
 ### v2.20.27
 

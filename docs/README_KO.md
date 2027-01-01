@@ -325,6 +325,12 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 변경 이력
 
+### v2.20.31
+
+**버그 수정**
+- **ai** AI 서비스가 스트리밍 출력만 지원하거나 먼저 생각하는 일부 모델을 사용할 때 의도 예측과 프롬프트 향상 결과가 나오지 않던 문제를 수정했습니다 (#952, PR #953)
+- **privacy** 붙여넣은 요청에 있는 쿠키와 일부 로그인 토큰이 AI 서비스로 전송되기 전에 가려지지 않던 문제를 수정했습니다 (#955, PR #956)
+
 ### v2.20.30
 
 **버그 수정**
@@ -344,6 +350,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **requests** 일부 언어에서 요청 표의 글자가 겹치던 문제를 수정했습니다 (#939, PR #940)
 - **files** 셀에 줄바꿈이 있는 CSV를 미리 볼 때 열이 잘못 나뉠 수 있던 문제를 수정했습니다 (PR #935)
 
+<details>
+<summary>v2.20.28 / v2.20.0</summary>
+
 ### v2.20.28
 
 **새 기능**
@@ -356,9 +365,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **files** Windows에서 VS Code 등 편집기로 파일을 열 때 편집기 창이 표시되지 않을 수 있던 문제를 수정했습니다 (#927, PR #932)
 - **wsl** WSL에서 파일이 있는 폴더를 열면 항상 문서 폴더가 열리던 문제를 수정했습니다 (#929)
 - **macos** macOS와 Linux에서 자동으로 다시 시작할 때 방금 연 창까지 닫힐 수 있던 문제를 수정했습니다 (#934)
-
-<details>
-<summary>v2.20.27 / v2.20.0</summary>
 
 ### v2.20.27
 

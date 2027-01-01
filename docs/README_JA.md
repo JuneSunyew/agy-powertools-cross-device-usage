@@ -325,6 +325,12 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 変更履歴
 
+### v2.20.31
+
+**不具合修正**
+- **ai** AI サービスがストリーミング出力のみに対応している場合や、先に思考する一部のモデルで、意図予測とプロンプト強化の結果が出ない問題を修正 (#952, PR #953)
+- **privacy** 貼り付けたリクエストに含まれる Cookie や一部のログイントークンが、AI サービスへの送信前に伏せられない問題を修正 (#955, PR #956)
+
 ### v2.20.30
 
 **不具合修正**
@@ -344,6 +350,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **requests** 一部の言語で、リクエスト一覧の文字が重なる問題を修正 (#939, PR #940)
 - **files** セル内に改行がある CSV をプレビューすると、列が正しく分割されないことがある問題を修正 (PR #935)
 
+<details>
+<summary>v2.20.28 / v2.20.0</summary>
+
 ### v2.20.28
 
 **新機能**
@@ -356,9 +365,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **files** Windows で VS Code などのエディターでファイルを開くと、ウィンドウが表示されないことがある問題を修正 (#927, PR #932)
 - **wsl** WSL でファイルの保存先フォルダーを開くと、常に「ドキュメント」が開く問題を修正 (#929)
 - **macos** macOS と Linux の自動再起動で、開いたばかりのウィンドウまで閉じることがある問題を修正 (#934)
-
-<details>
-<summary>v2.20.27 / v2.20.0</summary>
 
 ### v2.20.27
 

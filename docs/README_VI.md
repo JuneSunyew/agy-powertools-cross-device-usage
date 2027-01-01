@@ -325,6 +325,12 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 
 ## Lịch sử phiên bản
 
+### v2.20.31
+
+**Sửa lỗi**
+- **ai** Sửa lỗi dự đoán ý định và cải thiện prompt không có kết quả khi dịch vụ AI chỉ hỗ trợ xuất theo luồng, hoặc với một số mô hình suy nghĩ trước (#952, PR #953)
+- **privacy** Sửa lỗi cookie và một số mã đăng nhập trong yêu cầu được dán không được che trước khi gửi đến dịch vụ AI (#955, PR #956)
+
 ### v2.20.30
 
 **Sửa lỗi**
@@ -344,6 +350,9 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **requests** Sửa lỗi chữ chồng lên nhau trong bảng yêu cầu ở một số ngôn ngữ (#939, PR #940)
 - **files** Sửa lỗi xem trước CSV chia cột sai khi trong ô có xuống dòng (PR #935)
 
+<details>
+<summary>v2.20.28 / v2.20.0</summary>
+
 ### v2.20.28
 
 **Tính năng mới**
@@ -356,9 +365,6 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **files** Sửa lỗi trên Windows cửa sổ trình soạn thảo có thể không hiện khi mở tệp bằng VS Code hoặc trình khác (#927, PR #932)
 - **wsl** Sửa lỗi trong WSL khi mở thư mục chứa tệp luôn mở thư mục Documents (#929)
 - **macos** Sửa lỗi tự động khởi động lại trên macOS và Linux đôi khi đóng cả cửa sổ vừa mở (#934)
-
-<details>
-<summary>v2.20.27 / v2.20.0</summary>
 
 ### v2.20.27
 

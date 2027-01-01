@@ -325,6 +325,12 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 
 ## Registro de cambios
 
+### v2.20.31
+
+**Correcciones**
+- **ai** Se corrige que la predicción de intención y la mejora de prompts no devolvieran nada cuando el servicio de IA solo admite streaming o con algunos modelos que razonan primero (#952, PR #953)
+- **privacy** Se corrige que las cookies y algunos tokens de acceso de las solicitudes pegadas no se ocultaran antes de enviarse al servicio de IA (#955, PR #956)
+
 ### v2.20.30
 
 **Correcciones**
@@ -344,6 +350,9 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **requests** Se corrigen los textos superpuestos en la tabla de solicitudes en algunos idiomas (#939, PR #940)
 - **files** Se corrige que la vista previa de CSV separara mal las columnas cuando una celda contiene saltos de línea (PR #935)
 
+<details>
+<summary>v2.20.28 / v2.20.0</summary>
+
 ### v2.20.28
 
 **Novedades**
@@ -356,9 +365,6 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **files** Se corrige que en Windows la ventana del editor quedara a veces oculta al abrir un archivo en VS Code u otro editor (#927, PR #932)
 - **wsl** Se corrige que en WSL la opción de abrir la carpeta de un archivo abriera siempre Documentos (#929)
 - **macos** Se corrige que los reinicios automáticos en macOS y Linux cerraran a veces una ventana recién abierta (#934)
-
-<details>
-<summary>v2.20.27 / v2.20.0</summary>
 
 ### v2.20.27
 

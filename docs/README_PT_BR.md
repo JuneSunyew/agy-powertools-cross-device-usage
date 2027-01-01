@@ -325,6 +325,12 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 
 ## Registro de alterações
 
+### v2.20.31
+
+**Correções**
+- **ai** Corrigidas a previsão de intenção e a melhoria de prompt que não retornavam nada quando o serviço de IA só aceita streaming, ou com alguns modelos que pensam primeiro (#952, PR #953)
+- **privacy** Corrigidos os cookies e alguns tokens de login em solicitações coladas que não eram ocultados antes do envio ao serviço de IA (#955, PR #956)
+
 ### v2.20.30
 
 **Correções**
@@ -344,6 +350,9 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 - **requests** Corrigidos os textos sobrepostos na tabela de solicitações em alguns idiomas (#939, PR #940)
 - **files** Corrigida a prévia de CSV que separava colunas incorretamente quando uma célula tinha quebras de linha (PR #935)
 
+<details>
+<summary>v2.20.28 / v2.20.0</summary>
+
 ### v2.20.28
 
 **Novidades**
@@ -356,9 +365,6 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 - **files** Corrigida a janela do editor que às vezes ficava oculta no Windows ao abrir um arquivo no VS Code ou em outro editor (#927, PR #932)
 - **wsl** Corrigida a opção de abrir a pasta de um arquivo, que no WSL sempre abria Documentos (#929)
 - **macos** Corrigidas as reinicializações automáticas no macOS e no Linux que às vezes fechavam uma janela recém-aberta (#934)
-
-<details>
-<summary>v2.20.27 / v2.20.0</summary>
 
 ### v2.20.27
 

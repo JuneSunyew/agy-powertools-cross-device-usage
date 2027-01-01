@@ -325,6 +325,12 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 更新日志
 
+### v2.20.31
+
+**问题修复**
+- **ai** 修复 AI 服务只支持流式输出，或使用部分会先思考的模型时，意图预测和提示词增强没有结果的问题 (#952, PR #953)
+- **privacy** 修复粘贴的请求中带有 Cookie 或部分登录令牌时，发送给 AI 服务前没有打码的问题 (#955, PR #956)
+
 ### v2.20.30
 
 **问题修复**
@@ -344,6 +350,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **requests** 修复部分语言下，请求事件表格的文字互相重叠的问题 (#939, PR #940)
 - **files** 修复预览 CSV 时，单元格内有换行可能导致分列错误的问题 (PR #935)
 
+<details>
+<summary>v2.20.28 / v2.20.0</summary>
+
 ### v2.20.28
 
 **新功能**
@@ -356,9 +365,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **files** 修复 Windows 上用 VS Code 等编辑器打开文件时，编辑器窗口可能不显示的问题 (#927, PR #932)
 - **wsl** 修复在 WSL 中点击「打开所在文件夹」时，总是打开「文档」文件夹的问题 (#929)
 - **macos** 修复 macOS 和 Linux 上自动重启时，可能把刚打开的新窗口一起关掉的问题 (#934)
-
-<details>
-<summary>v2.20.27 / v2.20.0</summary>
 
 ### v2.20.27
 
