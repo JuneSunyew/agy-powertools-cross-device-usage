@@ -325,6 +325,17 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 
 ## Registro de cambios
 
+### v2.20.32
+
+**Novedades**
+- **plugins** Se añaden al directorio de complementos Safari Tabs (barra de pestañas al estilo de Safari en el panel derecho) y Bot Orca (agrupar conversaciones y hacer que colaboren); Delete Guard ya es compatible con Linux (PR #960, PR #964, PR #968)
+
+**Correcciones**
+- **updates** Se corrige que no se pudiera instalar ni actualizar el complemento tras mover solo `~/.gemini/config`. Si ya te afecta, instala esta versión manualmente una vez (#962, PR #963)
+- **stability** Se corrige la recarga inmediata del complemento cuando la interfaz respondía con lentitud, lo que podía causar bloqueos repetidos (#966)
+- **updates** Tras actualizar solo se conservan las dos copias más recientes de versiones anteriores; las más antiguas se eliminan automáticamente (#966)
+- **requests** Se corrige la columna de coste de la tabla de solicitudes, que quedaba fuera de la vista en el panel rápido de la barra de título (PR #965)
+
 ### v2.20.31
 
 **Correcciones**
@@ -339,6 +350,9 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **requests** Se corrige que la tabla de solicitudes obligara a desplazarse en horizontal en ventanas estrechas (#950)
 - **files** Se corrige que la vista previa de CSV metiera el resto del archivo en una sola celda cuando una celda contiene comillas (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **Novedades**
@@ -349,9 +363,6 @@ Las extensiones siguientes son mantenidas y publicadas de forma independiente po
 - **sidebar** Se corrige que la tarjeta propia de Antigravity se viera un instante detrás de la tarjeta de la barra lateral (#938)
 - **requests** Se corrigen los textos superpuestos en la tabla de solicitudes en algunos idiomas (#939, PR #940)
 - **files** Se corrige que la vista previa de CSV separara mal las columnas cuando una celda contiene saltos de línea (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 

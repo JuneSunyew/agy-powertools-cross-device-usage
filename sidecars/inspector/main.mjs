@@ -6,7 +6,7 @@ import { flushPendingAnalyticsWrites } from '../../lib/analytics.mjs';
 import { startNativeIntegration } from '../../lib/native-host.mjs';
 import { serveRuntime } from '../../lib/runtime-control.mjs';
 import { handleSidecarExternalWake, isAgentApiWakeAvailable, reconcileDeadWorkerBatches } from '../../lib/external-wakeup.mjs';
-import { installationPaths, repairInstalledWakeupHook, markHostManagedSidecar, inspectPendingInstallRecovery } from '../../lib/lifecycle.mjs';
+import { installationPaths, repairInstalledWakeupHook, markHostManagedSidecar, inspectPendingInstallRecovery, pruneInstallBackups } from '../../lib/lifecycle.mjs';
 import { createSettingsStore, DEFAULT_SETTINGS } from '../../lib/settings.mjs';
 import { createExchangeRateStore } from '../../lib/pricing.mjs';
 import { configureLaunchers, createColdStartRelaunchCoordinator, isRemoteSshEnvironment, manualLaunchCommand, maybePromptPostUpdateRelaunch, recordDebugPortReady, recordProxyReady, resetProxyAutoRelaunchCircuit, scheduleRelaunchWithDebugPort, verifyRelaunchStarted } from '../../lib/launcher.mjs';
@@ -324,7 +324,11 @@ if (isDirectRun) {
   }, 15_000);
   // Never keep the process alive just for the watchdog.
   deadWorkerReconcileTimer?.unref?.();
+  // Leave startup and any update check in progress alone.
+  const backupPruneTimer = setTimeout(() => { void pruneInstallBackups(paths.home).catch(() => {}); }, 60_000);
+  backupPruneTimer.unref?.();
   const stopWatchdog = () => {
+    clearTimeout(backupPruneTimer);
     if (deadWorkerReconcileTimer) clearInterval(deadWorkerReconcileTimer);
   };
   const stopWithFlush = async opts => {

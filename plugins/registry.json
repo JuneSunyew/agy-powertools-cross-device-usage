@@ -126,8 +126,8 @@
         "en": "Two-layer delete guard for Turbo mode: local zero-token fuse for destructive recursive deletes plus Codex model review for all other delete commands (attended force_ask or unattended deny, preserving native ask/deny rules)."
       },
       "riskNote": {
-        "zh-CN": "社区独立维护（当前仅支持 Windows x64）。注册仅匹配命令类工具的 PreToolUse Hook 与 127.0.0.1 令牌鉴权侧栏 Sidecar；仅读写自身 plugin_data 目录。Release 附件由公开 GitHub Actions 直接从 gravity-guardian v0.6.12 官方包拉取校验并附带 SLSA Attestation（gh attestation verify 可验真）；触发删除审查时只读会话 transcript.jsonl 并经本机 ~/.codex 发起审查；仅在用户手动点击检查更新/安装时访问 api.github.com 与本仓库 releases/download/，强制校验 SHA256SUMS.txt 与 API digest，不执行远程脚本，不静默更新，不修改 app.asar、Powertools 或系统钥匙串。",
-        "en": "Community-maintained companion mod (currently Windows x64 only). Registers a command-only PreToolUse hook and token-authenticated 127.0.0.1 Sidecar UI; writes only to its own plugin_data directory. Release assets are built publicly by GitHub Actions directly from official gravity-guardian v0.6.12 with SLSA provenance attestations (verifiable via gh attestation verify). Reads session transcript.jsonl read-only during delete reviews using existing ~/.codex login; contacts api.github.com and this repo's releases/download/ only on manual update check/install with SHA256SUMS.txt + API digest verification, zero silent updates, zero remote script execution, and no edits to app.asar, Powertools, or OS keyrings."
+        "zh-CN": "社区独立维护（支持 Windows x64 与 Linux x64）。注册仅匹配命令类工具的 PreToolUse Hook 与 127.0.0.1 令牌鉴权侧栏 Sidecar；仅读写自身 plugin_data 目录。Release 附件由公开 GitHub Actions 构建并附带 SLSA Attestation（gh attestation verify 可验真）：Windows x64 直接从 gravity-guardian v0.6.12 官方包拉取校验，Linux x64 在 ubuntu-24.04 上从钉死的 openai/codex 与经校验的 gravity-guardian v0.6.12 源码原生编译；触发删除审查时只读会话 transcript.jsonl 并经本机 ~/.codex 发起审查；仅在用户手动点击检查更新/安装时访问 api.github.com 与本仓库 releases/download/，强制校验 SHA256SUMS.txt 与 API digest，不执行远程脚本，不静默更新，不修改 app.asar、Powertools 或系统钥匙串。",
+        "en": "Community-maintained companion mod (supports Windows x64 and Linux x64). Registers a command-only PreToolUse hook and token-authenticated 127.0.0.1 Sidecar UI; writes only to its own plugin_data directory. Release assets are built publicly by GitHub Actions with SLSA provenance attestations (verifiable via gh attestation verify): Windows x64 pulls and verifies the official gravity-guardian v0.6.12 binary, while Linux x64 compiles natively on ubuntu-24.04 from pinned openai/codex and verified gravity-guardian v0.6.12 sources. Reads session transcript.jsonl read-only during delete reviews using existing ~/.codex login; contacts api.github.com and this repo's releases/download/ only on manual update check/install with SHA256SUMS.txt + API digest verification, zero silent updates, zero remote script execution, and no edits to app.asar, Powertools, or OS keyrings."
       },
       "legacyCompatible": false,
       "recommendedNaming": "agy-powertools-mods-*"
@@ -254,6 +254,42 @@
       "riskNote": {
         "zh-CN": "社区独立维护。注册本地 MCP（8 个 zmemory_* 工具）、Lifecycle Hooks（SessionStart/PreInvocation/Stop，全部 fail-open）与 127.0.0.1 令牌鉴权 Sidecar UI（零 innerHTML/eval）；仅读写自身 plugin_data 目录及当前会话 scratch 游标，Stop Hook 只读当前 transcript.jsonl；默认零外网请求、零遥测，仅在用户主动开启并配置后台 LLM 提取时请求用户填写的 OpenAI 兼容端点；不修改 app.asar、Powertools 文件、config.json 或系统钥匙串。",
         "en": "Community-maintained standalone companion mod. Registers a local MCP server (8 zmemory_* tools), fail-open Lifecycle Hooks (SessionStart/PreInvocation/Stop), and a 127.0.0.1 token-authenticated Sidecar UI (zero innerHTML/eval). Writes strictly to its own plugin_data directory and session scratch cursor; reads transcript.jsonl read-only on Stop. Zero outbound network requests or telemetry by default (contacts user-configured OpenAI-compatible endpoint only if optional LLM extraction is enabled). Never modifies app.asar, Powertools files, config.json, or OS keyrings."
+      },
+      "legacyCompatible": false,
+      "recommendedNaming": "agy-powertools-mods-*"
+    },
+    {
+      "id": "agy-powertools-mods-bot-orca",
+      "name": "agy-powertools-mods-bot-orca",
+      "author": "NingMeiWang",
+      "repoUrl": "https://github.com/NingMeiWang/agy-powertools-mods-bot-orca",
+      "releasesUrl": "https://github.com/NingMeiWang/agy-powertools-mods-bot-orca/releases",
+      "category": "extension",
+      "summary": {
+        "zh-CN": "仿 Orca 零 React 冲突左侧 BOT 编队树、顶栏同组秒切胶囊跳板与 @代号 单跳可控跨窗口原生协同插件。",
+        "en": "Orca-style zero-React-conflict BOT fleet tree, topbar quick-jump strip, and @handle single-hop cross-window collaboration."
+      },
+      "riskNote": {
+        "zh-CN": "社区独立维护。启用后左侧默认显示 BOT 编队列表并盖住原生对话列表，可切回“全部对话”。把对话加入编队会默认取消它的置顶；开启领头标记后还会修改对话标题。注册 PreInvocation Hook 和三个本地 MCP 工具，会把编队名单与 @代号 说明加入对话；模型据此给其他对话发消息时，对方也会消耗额度。通过本机 127.0.0.1 接口和调试端口工作，只读对话日志，右侧面板校验 Host 与令牌；自己的数据写在 plugin_data 目录，其中以明文保存 Antigravity 本地接口的访问凭据。不访问外网，不修改 app.asar、Powertools 或系统钥匙串。",
+        "en": "Independently maintained by the community. Shows its BOT fleet list over the native conversation list by default (you can switch back to all conversations). Adding a conversation to a fleet unpins it by default, and the optional lead badge also changes conversation titles. Registers a PreInvocation hook and three local MCP tools that add the fleet roster and @handle guidance to conversations; when the model messages another conversation, that conversation uses quota too. Works through the loopback interface and local debug port, reads transcripts read-only, and checks Host and token on its panel. Its own data stays in plugin_data, including the access credential for the local Antigravity interface in plain text. Makes no external requests and never modifies app.asar, Powertools, or OS keyrings."
+      },
+      "legacyCompatible": false,
+      "recommendedNaming": "agy-powertools-mods-*"
+    },
+    {
+      "id": "agy-powertools-mods-safari-tabs",
+      "name": "agy-powertools-mods-safari-tabs",
+      "author": "IBAUH",
+      "repoUrl": "https://github.com/IBAUH/agy-powertools-mods-safari-tabs",
+      "releasesUrl": "https://github.com/IBAUH/agy-powertools-mods-safari-tabs/releases",
+      "category": "extension",
+      "summary": {
+        "zh-CN": "为 Antigravity 2.0 右侧辅栏带来 macOS Safari 风格物理覆盖式手风琴标签栏：第二行避让布局、非置顶边缘压窄至 7px、右键菜单置顶图标与限速滑动，支持独立安装与 Powertools 开箱即用。",
+        "en": "macOS Safari-style overlapping accordion tab bar for the Antigravity 2.0 right side panel with second-row layout, 7px non-pinned slivers, pinned icons via the native tab menu, and speed-limited scrolling."
+      },
+      "riskNote": {
+        "zh-CN": "社区独立维护。注册 127.0.0.1 令牌鉴权 Sidecar，只读本机 DevToolsActivePort 并经本地 CDP 以纯 DOM API 注入（零 HTML 字符串注入或动态求值）。仅在标签原生右键菜单顶部追加固定/取消固定选项，不拦截原生菜单。仅读写自身 plugin_data 目录（不写 localStorage），零外网请求，不修改 app.asar、Powertools 文件或系统钥匙串。",
+        "en": "Community-maintained. 127.0.0.1 token-auth Sidecar, read-only DevToolsActivePort, pure DOM CDP injection (no unsafe HTML/eval). Adds a Pin/Unpin item to the native tab context menu without blocking it. Writes only plugin_data (no localStorage); zero network; no app.asar edits."
       },
       "legacyCompatible": false,
       "recommendedNaming": "agy-powertools-mods-*"

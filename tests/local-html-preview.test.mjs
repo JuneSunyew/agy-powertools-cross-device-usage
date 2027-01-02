@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
-import { createServer } from 'node:net';
+import { connect, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -458,4 +458,18 @@ test('renderer mounts toolbar and file menu, intercepts local submits, and clean
   win.__agyPowertools.dispose();
   assert.equal(button(), null);
   assert.equal(submit(bar), false);
+});
+
+test('a request with an invalid address is refused without ending the process', { timeout: 10_000 }, async t => {
+  const close = await startSidecarWebUi({ port: await freePort(), token: 'management-token' });
+  t.after(close);
+  const { hostname, port } = new URL(close.origin);
+  const reply = await new Promise((resolve, reject) => {
+    const socket = connect(Number(port), hostname, () => socket.write('GET // HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n'));
+    let data = '';
+    socket.on('data', chunk => { data += chunk; });
+    socket.on('end', () => resolve(data)); socket.on('error', reject);
+  });
+  assert.match(reply, /^HTTP\/1\.1 400 /);
+  assert.notEqual((await get(close.origin, '/')).status, 400);
 });

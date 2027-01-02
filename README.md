@@ -325,6 +325,17 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 更新日志
 
+### v2.20.32
+
+**新功能**
+- **plugins** 伴生插件目录新增 Safari Tabs（Safari 风格的右侧标签栏）和 Bot Orca（给对话编组并互相协作），Delete Guard 已支持 Linux (PR #960, PR #964, PR #968)
+
+**问题修复**
+- **updates** 修复单独把 `~/.gemini/config` 移到其他位置后，无法安装和更新插件的问题；已遇到此问题时，这次需要手动安装新版 (#962, PR #963)
+- **stability** 修复界面偶尔响应慢时，插件立即重新加载，可能反复卡顿的问题 (#966)
+- **updates** 每次更新留下的旧版本备份现在只保留最近两份，更早的会自动清理 (#966)
+- **requests** 修复标题栏快捷面板中，请求事件表格的费用列被挤到右侧看不见的问题 (PR #965)
+
 ### v2.20.31
 
 **问题修复**
@@ -339,6 +350,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **requests** 修复窗口较窄时，请求事件表格需要左右滚动才能看全的问题 (#950)
 - **files** 修复预览 CSV 时，单元格内有引号会让后面的内容挤进同一格的问题 (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **新功能**
@@ -349,9 +363,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **sidebar** 修复鼠标停在侧栏对话上时，悬浮卡片后面短暂露出原版卡片的问题 (#938)
 - **requests** 修复部分语言下，请求事件表格的文字互相重叠的问题 (#939, PR #940)
 - **files** 修复预览 CSV 时，单元格内有换行可能导致分列错误的问题 (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 

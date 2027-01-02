@@ -325,6 +325,17 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 
 ## Historique des versions
 
+### v2.20.32
+
+**Nouveautés**
+- **plugins** Ajout au répertoire des plugins compagnons de Safari Tabs (barre d’onglets façon Safari dans le panneau de droite) et de Bot Orca (regrouper des conversations et les faire collaborer) ; Delete Guard prend désormais en charge Linux (PR #960, PR #964, PR #968)
+
+**Corrections**
+- **updates** Correction de l’installation et de la mise à jour impossibles après le déplacement du seul dossier `~/.gemini/config`. Si vous êtes déjà concerné, installez cette version manuellement une fois (#962, PR #963)
+- **stability** Correction du rechargement immédiat du plugin lorsque l’interface répondait lentement, ce qui pouvait provoquer des blocages répétés (#966)
+- **updates** Seules les deux sauvegardes les plus récentes des anciennes versions sont conservées après une mise à jour ; les autres sont supprimées automatiquement (#966)
+- **requests** Correction de la colonne du coût du tableau des requêtes, poussée hors de vue dans le panneau rapide de la barre de titre (PR #965)
+
 ### v2.20.31
 
 **Corrections**
@@ -339,6 +350,9 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 - **requests** Correction du tableau des requêtes qui imposait un défilement horizontal dans les fenêtres étroites (#950)
 - **files** Correction des aperçus CSV qui plaçaient la suite du fichier dans une seule cellule lorsqu’une cellule contient un guillemet (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **Nouveautés**
@@ -349,9 +363,6 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 - **sidebar** Correction de la carte d’origine d’Antigravity brièvement visible derrière la carte de survol de la barre latérale (#938)
 - **requests** Correction des textes qui se chevauchaient dans le tableau des requêtes dans certaines langues (#939, PR #940)
 - **files** Correction des aperçus CSV qui séparaient mal les colonnes lorsqu’une cellule contient des retours à la ligne (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 

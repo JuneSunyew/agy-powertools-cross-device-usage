@@ -325,6 +325,17 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 
 ## Sürüm Notları
 
+### v2.20.32
+
+**Yeni Özellikler**
+- **plugins** Yardımcı eklenti dizinine Safari Tabs (sağ panelde Safari tarzı sekme çubuğu) ve Bot Orca (konuşmaları gruplama ve birlikte çalıştırma) eklendi; Delete Guard artık Linux’u destekliyor (PR #960, PR #964, PR #968)
+
+**Hata Düzeltmeleri**
+- **updates** Yalnızca `~/.gemini/config` başka bir yere taşındığında eklentinin kurulamaması ve güncellenememesi düzeltildi. Bu sorunu zaten yaşıyorsanız bu sürümü bir kez elle kurun (#962, PR #963)
+- **stability** Arayüz kısa süre yavaşladığında eklentinin hemen yeniden yüklenmesi ve tekrarlayan donmalara yol açabilmesi düzeltildi (#966)
+- **updates** Güncellemelerden sonra eski sürümlerin yalnızca en yeni iki yedeği tutulur; daha eskiler otomatik silinir (#966)
+- **requests** Başlık çubuğundaki hızlı panelde istek tablosunun maliyet sütununun görünmemesi düzeltildi (PR #965)
+
 ### v2.20.31
 
 **Hata Düzeltmeleri**
@@ -339,6 +350,9 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 - **requests** Dar pencerelerde istek tablosunun yatay kaydırma gerektirmesi düzeltildi (#950)
 - **files** Hücrede tırnak işareti olduğunda CSV önizlemesinin dosyanın kalanını tek hücreye koyması düzeltildi (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **Yeni Özellikler**
@@ -349,9 +363,6 @@ Aşağıdaki uzantılar topluluk yazarları tarafından bağımsız olarak geli�
 - **sidebar** Kenar çubuğundaki önizleme kartının arkasında Antigravity’nin kendi kartının kısa süre görünmesi düzeltildi (#938)
 - **requests** Bazı dillerde istek tablosundaki metinlerin üst üste binmesi düzeltildi (#939, PR #940)
 - **files** Hücrede satır sonu olduğunda CSV önizlemesinin sütunları yanlış ayırması düzeltildi (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 

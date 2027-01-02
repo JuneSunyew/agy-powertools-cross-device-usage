@@ -325,6 +325,17 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 변경 이력
 
+### v2.20.32
+
+**새 기능**
+- **plugins** 동반 플러그인 목록에 Safari Tabs(오른쪽 패널의 Safari 스타일 탭 막대)와 Bot Orca(대화를 묶어 서로 협업)를 추가했습니다. Delete Guard가 Linux를 지원합니다 (PR #960, PR #964, PR #968)
+
+**버그 수정**
+- **updates** `~/.gemini/config`만 다른 위치로 옮기면 플러그인을 설치하거나 업데이트할 수 없던 문제를 수정했습니다. 이미 겪고 있다면 이번에만 새 버전을 직접 설치해 주세요 (#962, PR #963)
+- **stability** 화면 응답이 잠시 느릴 때 플러그인이 바로 다시 로드되어 반복해서 멈출 수 있던 문제를 수정했습니다 (#966)
+- **updates** 업데이트 후 남는 이전 버전 백업을 최근 2개만 보관하고 오래된 백업은 자동으로 정리합니다 (#966)
+- **requests** 제목 표시줄 빠른 패널에서 요청 표의 비용 열이 오른쪽으로 밀려 보이지 않던 문제를 수정했습니다 (PR #965)
+
 ### v2.20.31
 
 **버그 수정**
@@ -339,6 +350,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **requests** 창이 좁을 때 요청 표를 가로로 스크롤해야 하던 문제를 수정했습니다 (#950)
 - **files** 셀에 따옴표가 있는 CSV를 미리 볼 때 이후 내용이 한 셀에 몰리던 문제를 수정했습니다 (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **새 기능**
@@ -349,9 +363,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **sidebar** 사이드바 대화에 마우스를 올리면 미리보기 카드 뒤에 기본 카드가 잠깐 보이던 문제를 수정했습니다 (#938)
 - **requests** 일부 언어에서 요청 표의 글자가 겹치던 문제를 수정했습니다 (#939, PR #940)
 - **files** 셀에 줄바꿈이 있는 CSV를 미리 볼 때 열이 잘못 나뉠 수 있던 문제를 수정했습니다 (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 

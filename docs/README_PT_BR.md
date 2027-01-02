@@ -325,6 +325,17 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 
 ## Registro de alterações
 
+### v2.20.32
+
+**Novidades**
+- **plugins** Safari Tabs (barra de abas no estilo do Safari no painel direito) e Bot Orca (agrupar conversas e fazê-las colaborar) adicionados ao diretório de plugins complementares; o Delete Guard agora é compatível com Linux (PR #960, PR #964, PR #968)
+
+**Correções**
+- **updates** Corrigida a falha ao instalar ou atualizar o plugin depois de mover apenas `~/.gemini/config`. Se você já foi afetado, instale esta versão manualmente uma vez (#962, PR #963)
+- **stability** Corrigido o recarregamento imediato do plugin quando a interface respondia com lentidão, o que podia causar travamentos repetidos (#966)
+- **updates** Após atualizações, apenas os dois backups mais recentes de versões anteriores são mantidos; os mais antigos são removidos automaticamente (#966)
+- **requests** Corrigida a coluna de custo da tabela de solicitações, que ficava fora da área visível no painel rápido da barra de título (PR #965)
+
 ### v2.20.31
 
 **Correções**
@@ -339,6 +350,9 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 - **requests** Corrigida a tabela de solicitações que exigia rolagem horizontal em janelas estreitas (#950)
 - **files** Corrigida a prévia de CSV que colocava o restante do arquivo em uma única célula quando uma célula contém aspas (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **Novidades**
@@ -349,9 +363,6 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 - **sidebar** Corrigido o cartão do próprio Antigravity que aparecia por um instante atrás do cartão da barra lateral (#938)
 - **requests** Corrigidos os textos sobrepostos na tabela de solicitações em alguns idiomas (#939, PR #940)
 - **files** Corrigida a prévia de CSV que separava colunas incorretamente quando uma célula tinha quebras de linha (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 

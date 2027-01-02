@@ -325,6 +325,17 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.20.32
+
+**Features**
+- **plugins** Add Safari Tabs (a Safari-style tab bar for the right side panel) and Bot Orca (group conversations and let them work together) to the companion plugin directory; Delete Guard now supports Linux (PR #960, PR #964, PR #968)
+
+**Bug Fixes**
+- **updates** Fix the plugin failing to install or update after `~/.gemini/config` alone was moved elsewhere. If this already affects you, install this version manually once (#962, PR #963)
+- **stability** Fix the plugin reloading right away when the interface was briefly slow, which could cause repeated freezes (#966)
+- **updates** Keep only the two most recent backups of earlier plugin versions after updates; older ones are removed automatically (#966)
+- **requests** Fix the cost column of the request table being pushed out of view in the title bar quick panel (PR #965)
+
 ### v2.20.31
 
 **Bug Fixes**
@@ -339,6 +350,9 @@ The extensions below are maintained and published independently by community aut
 - **requests** Fix the Requests table needing sideways scrolling in narrow windows (#950)
 - **files** Fix CSV previews putting the rest of the file into one cell when a cell contains a quotation mark (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **Features**
@@ -349,9 +363,6 @@ The extensions below are maintained and published independently by community aut
 - **sidebar** Fix Antigravity’s own card briefly showing behind the hover card in the sidebar (#938)
 - **requests** Fix overlapping text in the Requests table in some languages (#939, PR #940)
 - **files** Fix CSV previews splitting columns incorrectly when a cell contains line breaks (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 
