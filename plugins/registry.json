@@ -257,6 +257,24 @@
       },
       "legacyCompatible": false,
       "recommendedNaming": "agy-powertools-mods-*"
+    },
+    {
+      "id": "agy-powertools-mods-bot-orca",
+      "name": "agy-powertools-mods-bot-orca",
+      "author": "NingMeiWang",
+      "repoUrl": "https://github.com/NingMeiWang/agy-powertools-mods-bot-orca",
+      "releasesUrl": "https://github.com/NingMeiWang/agy-powertools-mods-bot-orca/releases",
+      "category": "extension",
+      "summary": {
+        "zh-CN": "仿 Orca 零 React 冲突左侧 BOT 编队树、顶栏同组秒切胶囊跳板与 @代号 单跳可控跨窗口原生协同插件。",
+        "en": "Orca-style zero-React-conflict BOT fleet tree, topbar quick-jump strip, and @handle single-hop cross-window collaboration."
+      },
+      "riskNote": {
+        "zh-CN": "社区独立维护。启用后左侧默认显示 BOT 编队列表并盖住原生对话列表，可切回“全部对话”。把对话加入编队会默认取消它的置顶；开启领头标记后还会修改对话标题。注册 PreInvocation Hook 和三个本地 MCP 工具，会把编队名单与 @代号 说明加入对话；模型据此给其他对话发消息时，对方也会消耗额度。通过本机 127.0.0.1 接口和调试端口工作，只读对话日志，右侧面板校验 Host 与令牌；自己的数据写在 plugin_data 目录，其中以明文保存 Antigravity 本地接口的访问凭据。不访问外网，不修改 app.asar、Powertools 或系统钥匙串。",
+        "en": "Independently maintained by the community. Shows its BOT fleet list over the native conversation list by default (you can switch back to all conversations). Adding a conversation to a fleet unpins it by default, and the optional lead badge also changes conversation titles. Registers a PreInvocation hook and three local MCP tools that add the fleet roster and @handle guidance to conversations; when the model messages another conversation, that conversation uses quota too. Works through the loopback interface and local debug port, reads transcripts read-only, and checks Host and token on its panel. Its own data stays in plugin_data, including the access credential for the local Antigravity interface in plain text. Makes no external requests and never modifies app.asar, Powertools, or OS keyrings."
+      },
+      "legacyCompatible": false,
+      "recommendedNaming": "agy-powertools-mods-*"
     }
   ]
 }
