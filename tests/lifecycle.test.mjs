@@ -1381,6 +1381,100 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
   }
 });
 
+const configLinkType = process.platform === 'win32' ? 'junction' : 'dir';
+function relocateConfig(s) {
+  const entry = dirname(s.paths.config), target = join(s.root, 'external config');
+  renameSync(entry, target);
+  symlinkSync(target, entry, configLinkType);
+  return { entry, target };
+}
+
+test('linked config supports installation, update handoff and uninstall alongside a relocated app', async t => {
+  const s = sandbox();
+  t.after(s.clean);
+  const { entry, target } = relocateConfig(s);
+  const app = join(s.root, 'external app');
+  mkdirSync(app);
+  symlinkSync(app, join(s.paths.root, 'antigravity'), configLinkType);
+  await installPlugin({ home: s.home, bundle: older, stop });
+  const bytes = encodePackage(newer), name = releaseName(newer.version);
+  let plan;
+  await startUpdate({
+    home: s.home, currentVersion: older.version, expectedVersion: newer.version,
+    project: { githubUrl: 'https://github.com/test/project' },
+    fetcher: async () => Response.json({ tag_name: 'v' + newer.version, assets: [{ name, state: 'uploaded', digest: 'sha256:' + sha256(bytes) }] }),
+    launch: async (_, file) => { plan = acknowledgeUpdate(file); return process.pid; }
+  });
+  assert.equal(plan.expectedConfigRoot, realpathSync.native(target));
+  assert.equal(plan.expectedConfigIdentity, maintenancePaths(s.home).configRootIdentity);
+  await runUpdateJob(plan, { fetcher: async () => new Response(bytes), verify: async () => {} });
+  assert.equal(JSON.parse(readFileSync(join(target, 'plugins', 'agy-powertools', 'plugin.json'))).version, newer.version);
+  const { installed, data } = maintenancePaths(s.home);
+  const settings = createSettingsStore(data);
+  await updateInstalledComponentSettings({ home: s.home, pluginDir: installed, dataDir: data }, settings,
+    () => settings.set({ externalSubagents: true }));
+  assert.ok(existsSync(join(installed, 'mcp_config.json')));
+  const hooks = join(target, 'hooks.json');
+  atomicJson(hooks, { other: {}, 'agy-powertools-telemetry': {} });
+  await uninstallPlugin({ home: s.home, stop });
+  assert.deepEqual(JSON.parse(readFileSync(hooks)), { other: {} });
+  assert.equal(JSON.parse(readFileSync(s.paths.config)).plugins.other.enabled, true);
+  assert.ok(lstatSync(entry).isSymbolicLink());
+  assert.ok(!existsSync(s.paths.installed));
+});
+
+test('linked config rejects nested links, strict mode and overlapping app storage', async t => {
+  const s = sandbox();
+  t.after(s.clean);
+  const { target } = relocateConfig(s);
+  assert.throws(() => maintenancePaths(s.home, { allowRootLink: false }), /符号链接/);
+  const external = join(s.root, 'external plugins');
+  mkdirSync(external);
+  symlinkSync(external, join(target, 'plugins'), configLinkType);
+  await assert.rejects(installPlugin({ home: s.home, bundle: older, stop }), /符号链接/);
+  assert.deepEqual(readdirSync(external), []);
+  symlinkSync(target, join(s.paths.root, 'antigravity'), configLinkType);
+  assert.throws(() => maintenancePaths(s.home), /重叠/);
+});
+
+test('linked config rejects a different target during installation, worker handoff and recovery', async t => {
+  const s = sandbox();
+  t.after(s.clean);
+  const { entry, target } = relocateConfig(s);
+  const other = join(s.root, 'other config');
+  mkdirSync(other);
+  const swap = () => { unlinkSync(entry); symlinkSync(other, entry, configLinkType); };
+  await assert.rejects(installPlugin({ home: s.home, bundle: older, stop, beforeReplace: swap }), /目录已更改/);
+  const expectedConfigRoot = realpathSync.native(target);
+  const plan = { format: 1, home: s.home, version: newer.version, asset: { name: 'bundle' },
+    job: join(s.paths.data, 'jobs', 'example'), expectedConfigRoot };
+  await assert.rejects(runUpdateJob(plan), /目录已更改/);
+  const marker = join(s.paths.data, 'install-recovery.json');
+  atomicJson(marker, { id: 'a'.repeat(36), replacement: 'directory', hadInstallation: false, phase: 'replacing', expectedConfigRoot });
+  await assert.rejects(recoverInterruptedInstall(maintenancePaths(s.home), { stop }), /目录已更改/);
+  assert.ok(existsSync(marker));
+  assert.deepEqual(readdirSync(other), []);
+});
+
+test('linked config refuses a directory replaced at the same path and legacy recovery without a target', async t => {
+  const s = sandbox();
+  t.after(s.clean);
+  const { target } = relocateConfig(s);
+  const paths = maintenancePaths(s.home);
+  const marker = join(paths.data, 'install-recovery.json');
+  const record = { id: 'b'.repeat(36), replacement: 'directory', hadInstallation: false, phase: 'replacing' };
+  atomicJson(marker, record);
+  await assert.rejects(recoverInterruptedInstall(paths, { stop }), /目录已更改/);
+  atomicJson(marker, { ...record, expectedConfigRoot: paths.configRoot, expectedConfigIdentity: paths.configRootIdentity });
+  renameSync(target, join(s.root, 'original'));
+  mkdirSync(target);
+  const current = maintenancePaths(s.home);
+  assert.equal(inspectPendingInstallRecovery(current).recoverable, false);
+  await assert.rejects(recoverInterruptedInstall(current, { stop }), /目录已更改/);
+  assert.ok(existsSync(marker));
+  assert.deepEqual(readdirSync(target), []);
+});
+
 test('migrated top-level directories support installation and rollback across devices', async t => {
   const s = sandbox();
   t.after(s.clean);
