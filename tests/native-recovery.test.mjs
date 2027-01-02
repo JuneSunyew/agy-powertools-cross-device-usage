@@ -208,3 +208,42 @@ test('isSwarmTarget and startNativeIntegration localize Swarm plugin iframes and
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a busy page is reconnected only after three missed checks in a row', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'agy-missed-checks-')), portFile = join(directory, 'port');
+  writeFileSync(portFile, '12345\n');
+  const originalFetch = globalThis.fetch, clients = [];
+  const target = { id: 'busy', type: 'page', title: 'Conversation - Antigravity', url: 'https://127.0.0.1:5000/c/a', webSocketDebuggerUrl: 'ws://127.0.0.1:12345/devtools/page/a' };
+  globalThis.fetch = async () => ({ json: async () => [target] });
+  let stop, failure = null;
+  try {
+    stop = startNativeIntegration({ portFile, parseSessionData: () => ({}), onStatus: () => {}, discover: async () => ['sampleNativeName'], connect: async () => {
+      const client = { closed: false, onEvent() {}, socket: { addEventListener() {}, close() { client.closed = true; } }, async send(method, params) {
+        if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
+        if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
+        if (method === 'Runtime.evaluate' && params?.expression?.includes('navigator.userAgent') && !params.expression.startsWith('location.origin===')) return { result: { value: { isHub: true } } };
+        if (method === 'Runtime.evaluate' && params?.expression?.startsWith('location.origin===') && failure) throw failure;
+        return { result: { value: false } };
+      } };
+      clients.push(client); return client;
+    } });
+    await stop.ready;
+    assert.equal(clients.length, 1);
+    const timeout = Object.assign(new Error('Runtime.evaluate 超时'), { code: 'CDP_TIMEOUT' });
+    failure = timeout;
+    await stop.check(); await stop.check();
+    assert.equal(clients[0].closed, false);
+    // One answered check starts the count again.
+    failure = null; await stop.check();
+    failure = timeout;
+    await stop.check(); await stop.check();
+    assert.equal(clients[0].closed, false);
+    await stop.check();
+    assert.equal(clients[0].closed, true);
+    failure = null; await stop.check();
+    assert.equal(clients.length, 2);
+    // A lost connection is replaced at once.
+    failure = new Error('调试接口已断开'); await stop.check();
+    assert.equal(clients[1].closed, true);
+  } finally { await stop?.(); globalThis.fetch = originalFetch; rmSync(directory, { recursive: true, force: true }); }
+});

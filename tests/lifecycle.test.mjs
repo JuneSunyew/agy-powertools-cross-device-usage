@@ -12,7 +12,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import vm from 'node:vm';
 import {collectPackage,writePackage,encodePackage,decodePackage,validatePackage,sha256,releaseName} from '../lib/package.mjs';
-import {acquireOperationLock,installationPaths,maintenancePaths,installPlugin,uninstallPlugin,updateInstalledComponentSettings,atomicJson,assertOwnedPath,recoverInterruptedInstall,removeTreeEntries,repairInstalledWakeupHook,markHostManagedSidecar,isHostManagedSidecar,inspectPendingInstallRecovery,isMaintenanceLockBusy} from '../lib/lifecycle.mjs';
+import {acquireOperationLock,installationPaths,maintenancePaths,installPlugin,uninstallPlugin,updateInstalledComponentSettings,atomicJson,assertOwnedPath,recoverInterruptedInstall,removeTreeEntries,repairInstalledWakeupHook,markHostManagedSidecar,isHostManagedSidecar,inspectPendingInstallRecovery,isMaintenanceLockBusy,pruneInstallBackups} from '../lib/lifecycle.mjs';
 import {runUpdateJob,runUpdateWorkerCli,updateStatus,updateState,startUpdate} from '../lib/update-manager.mjs';
 import {serveRuntime,stopRuntimes,waitForRuntime,runtimeRecords} from '../lib/runtime-control.mjs';
 import { createSettingsStore } from '../lib/settings.mjs';
@@ -2466,4 +2466,27 @@ test('operation lock falls back when exFAT reports EISDIR for hard links (#843)'
   const owner = acquireOperationLock(paths, lock, 'busy', new Set());
   assert.equal(JSON.parse(readFileSync(lock, 'utf8')).nonce, owner.nonce);
   assert.deepEqual(readdirSync(paths.data), ['maintenance.lock']);
+});
+
+test('old update backups are removed while the newest two and unrelated files stay', async () => {
+  const s = sandbox();
+  try {
+    const root = join(s.paths.data, 'backups');
+    const ids = [1, 2, 3, 4, 5].map(n => `0000000${n}-0000-4000-8000-000000000000`);
+    ids.forEach((id, index) => {
+      mkdirSync(join(root, id, 'plugin', 'lib'), { recursive: true });
+      writeFileSync(join(root, id, 'plugin', 'lib', 'a.mjs'), id);
+      utimesSync(join(root, id), 1000 + index, 1000 + index);
+    });
+    mkdirSync(join(root, 'my-own-copy'));
+    const marker = join(s.paths.data, 'install-recovery.json');
+    writeFileSync(marker, '{}');
+    assert.equal(await pruneInstallBackups(s.home), 0);
+    assert.equal(readdirSync(root).length, 6);
+    unlinkSync(marker);
+    assert.equal(await pruneInstallBackups(s.home), 3);
+    assert.deepEqual(readdirSync(root).sort(), [ids[3], ids[4], 'my-own-copy'].sort());
+    assert.equal(readFileSync(join(root, ids[4], 'plugin', 'lib', 'a.mjs'), 'utf8'), ids[4]);
+    assert.equal(await pruneInstallBackups(s.home), 0);
+  } finally { s.clean(); }
 });
