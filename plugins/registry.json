@@ -275,6 +275,24 @@
       },
       "legacyCompatible": false,
       "recommendedNaming": "agy-powertools-mods-*"
+    },
+    {
+      "id": "agy-powertools-mods-safari-tabs",
+      "name": "agy-powertools-mods-safari-tabs",
+      "author": "IBAUH",
+      "repoUrl": "https://github.com/IBAUH/agy-powertools-mods-safari-tabs",
+      "releasesUrl": "https://github.com/IBAUH/agy-powertools-mods-safari-tabs/releases",
+      "category": "extension",
+      "summary": {
+        "zh-CN": "为 Antigravity 2.0 右侧辅栏带来 macOS Safari 风格物理覆盖式手风琴标签栏：第二行避让布局、非置顶边缘压窄至 7px、右键菜单置顶图标与限速滑动，支持独立安装与 Powertools 开箱即用。",
+        "en": "macOS Safari-style overlapping accordion tab bar for the Antigravity 2.0 right side panel with second-row layout, 7px non-pinned slivers, pinned icons via the native tab menu, and speed-limited scrolling."
+      },
+      "riskNote": {
+        "zh-CN": "社区独立维护。注册 127.0.0.1 令牌鉴权 Sidecar，只读本机 DevToolsActivePort 并经本地 CDP 以纯 DOM API 注入（零 HTML 字符串注入或动态求值）。仅在标签原生右键菜单顶部追加固定/取消固定选项，不拦截原生菜单。仅读写自身 plugin_data 目录（不写 localStorage），零外网请求，不修改 app.asar、Powertools 文件或系统钥匙串。",
+        "en": "Community-maintained. 127.0.0.1 token-auth Sidecar, read-only DevToolsActivePort, pure DOM CDP injection (no unsafe HTML/eval). Adds a Pin/Unpin item to the native tab context menu without blocking it. Writes only plugin_data (no localStorage); zero network; no app.asar edits."
+      },
+      "legacyCompatible": false,
+      "recommendedNaming": "agy-powertools-mods-*"
     }
   ]
 }
