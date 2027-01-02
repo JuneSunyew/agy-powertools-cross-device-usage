@@ -11996,6 +11996,35 @@ test('Requests table formats timestamps as 19-char YYYY-MM-DD HH:mm:ss across lo
   panels.dispose();
 });
 
+test('Requests table tightens columns inside QuickPopover (agy-qp) so the Cost column stays visible without sideways scroll', () => {
+  const panelsSrc = readFileSync('lib/native-panels.js', 'utf8');
+  const maxPopWidth = Number(panelsSrc.match(/\.pt-qp-pop\{[^}]*width:min\((\d+)px,/)?.[1]);
+  const scrollPadInline = Number(panelsSrc.match(/\.pt-qp-scroll\{[^}]*padding:\d+px\s+(\d+)px/)?.[1]);
+  assert.ok(maxPopWidth > 0 && scrollPadInline > 0, 'QuickPopover max width and scroll padding should be declared');
+
+  for (const [bp, minWidth, dateWhiteSpace] of [['1080px', 780, null], ['880px', 690, 'normal']]) {
+    const pageBlock = panelsSrc.match(new RegExp(`@container agy-page \\(max-width:${bp}\\)\\{([\\s\\S]*?)\\n\\s*\\}`));
+    const qpBlock = panelsSrc.match(new RegExp(`@container agy-qp \\(max-width:${bp}\\)\\{([\\s\\S]*?)\\n\\s*\\}`));
+    assert.ok(pageBlock, `missing @container agy-page (max-width:${bp})`);
+    assert.ok(qpBlock, `missing @container agy-qp (max-width:${bp})`);
+    assert.match(qpBlock[1], new RegExp(`\\.pt-qp \\.pt-requests\\{min-width:${minWidth}px\\}`));
+    assert.match(pageBlock[1], new RegExp(`\\.pt-requests\\{min-width:${minWidth}px\\}`));
+    if (dateWhiteSpace) {
+      assert.match(qpBlock[1], new RegExp(`\\.pt-qp \\.pt-requests \\.pt-date\\{white-space:${dateWhiteSpace}\\}`));
+    }
+    const qpCols = [...qpBlock[1].matchAll(/\.pt-qp \.pt-requests col:nth-child\((\d+)\)\{width:(\d+)px!important\}/g)]
+      .map(([, idx, px]) => [Number(idx), Number(px)]);
+    const pageCols = [...pageBlock[1].matchAll(/\.pt-requests col:nth-child\((\d+)\)\{width:(\d+)px!important\}/g)]
+      .map(([, idx, px]) => [Number(idx), Number(px)]);
+    assert.deepEqual(qpCols, pageCols, `agy-qp col widths must match agy-page at max-width:${bp}`);
+    assert.ok(qpCols.some(([idx]) => idx === 9), `Cost column width must be tightened at max-width:${bp}`);
+  }
+
+  // At default 940px QuickPopover width (minus padding, border, and scrollbar gutter), the tightened table fits without pushing Cost off-screen
+  const innerWidth = maxPopWidth - scrollPadInline * 2 - 2 - 17;
+  assert.ok(innerWidth >= 780, `expected ${innerWidth}px QuickPopover inner width >= 780px`);
+});
+
 test('SubagentWorkspaceView user prompt bubble uses crisp self-contained rounded border with parent containment and breathing room (no corner clipping)', () => {
   const panelsSrc = readFileSync('lib/native-panels.js', 'utf8');
 
