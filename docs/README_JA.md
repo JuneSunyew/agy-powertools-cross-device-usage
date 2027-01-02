@@ -325,6 +325,17 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 変更履歴
 
+### v2.20.32
+
+**新機能**
+- **plugins** コンパニオンプラグイン一覧に Safari Tabs（右側パネルの Safari 風タブバー）と Bot Orca（会話をグループ化して連携）を追加。Delete Guard が Linux に対応 (PR #960, PR #964, PR #968)
+
+**不具合修正**
+- **updates** `~/.gemini/config` だけを別の場所に移すと、プラグインをインストール、更新できない問題を修正。すでに発生している場合は、今回のみ手動でインストールしてください (#962, PR #963)
+- **stability** 画面の応答が一時的に遅いときにプラグインがすぐ再読み込みされ、繰り返し固まることがある問題を修正 (#966)
+- **updates** 更新時に残る旧バージョンのバックアップは最新の 2 件だけを保持し、古いものは自動で削除 (#966)
+- **requests** タイトルバーのクイックパネルで、リクエスト表の費用の列が右側に隠れて見えない問題を修正 (PR #965)
+
 ### v2.20.31
 
 **不具合修正**
@@ -339,6 +350,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **requests** ウィンドウの幅が狭いと、リクエスト一覧を横にスクロールしないと全体を見られない問題を修正 (#950)
 - **files** セル内に引用符がある CSV をプレビューすると、以降の内容が 1 つのセルにまとまる問題を修正 (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **新機能**
@@ -349,9 +363,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **sidebar** サイドバーの会話にカーソルを合わせると、ホバーカードの後ろに標準のカードが一瞬見える問題を修正 (#938)
 - **requests** 一部の言語で、リクエスト一覧の文字が重なる問題を修正 (#939, PR #940)
 - **files** セル内に改行がある CSV をプレビューすると、列が正しく分割されないことがある問題を修正 (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 

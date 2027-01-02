@@ -325,6 +325,17 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 
 ## Changelog
 
+### v2.20.32
+
+**Neue Funktionen**
+- **plugins** Safari Tabs (Tableiste im Safari-Stil für die rechte Seitenleiste) und Bot Orca (Konversationen gruppieren und zusammenarbeiten lassen) im Verzeichnis der Begleit-Plugins ergänzt; Delete Guard unterstützt jetzt Linux (PR #960, PR #964, PR #968)
+
+**Fehlerbehebungen**
+- **updates** Behoben: Das Plugin ließ sich nicht installieren oder aktualisieren, wenn nur `~/.gemini/config` verschoben wurde. Wer bereits betroffen ist, installiert diese Version einmal manuell (#962, PR #963)
+- **stability** Behoben: Das Plugin wurde bei kurz verzögerter Oberfläche sofort neu geladen, was zu wiederholtem Einfrieren führen konnte (#966)
+- **updates** Nach Updates bleiben nur die zwei neuesten Sicherungen früherer Versionen erhalten; ältere werden automatisch entfernt (#966)
+- **requests** Behoben: Die Kostenspalte der Anfragetabelle war im Schnellbereich der Titelleiste nicht sichtbar (PR #965)
+
 ### v2.20.31
 
 **Fehlerbehebungen**
@@ -339,6 +350,9 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **requests** Behoben, dass die Anfragetabelle in schmalen Fenstern seitliches Scrollen erforderte (#950)
 - **files** Behoben, dass CSV-Vorschauen den Rest der Datei in eine Zelle setzten, wenn eine Zelle ein Anführungszeichen enthält (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **Neue Funktionen**
@@ -349,9 +363,6 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **sidebar** Behoben, dass die Antigravity-eigene Karte kurz hinter der Vorschaukarte in der Seitenleiste zu sehen war (#938)
 - **requests** Überlappende Texte in der Anfragetabelle in einigen Sprachen behoben (#939, PR #940)
 - **files** Behoben, dass CSV-Vorschauen Spalten falsch trennten, wenn eine Zelle Zeilenumbrüche enthält (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 

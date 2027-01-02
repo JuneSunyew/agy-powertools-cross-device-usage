@@ -325,6 +325,17 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 
 ## Lịch sử phiên bản
 
+### v2.20.32
+
+**Tính năng mới**
+- **plugins** Thêm vào danh mục plugin đồng hành Safari Tabs (thanh tab kiểu Safari ở bảng bên phải) và Bot Orca (nhóm các hội thoại và cho chúng phối hợp); Delete Guard đã hỗ trợ Linux (PR #960, PR #964, PR #968)
+
+**Sửa lỗi**
+- **updates** Sửa lỗi không thể cài đặt hoặc cập nhật plugin sau khi chỉ chuyển riêng `~/.gemini/config` sang nơi khác. Nếu bạn đã gặp lỗi này, hãy cài thủ công phiên bản này một lần (#962, PR #963)
+- **stability** Sửa lỗi plugin tải lại ngay khi giao diện phản hồi chậm trong chốc lát, có thể gây treo lặp lại (#966)
+- **updates** Sau khi cập nhật chỉ giữ hai bản sao lưu gần nhất của các phiên bản cũ; các bản cũ hơn được xóa tự động (#966)
+- **requests** Sửa lỗi cột chi phí của bảng yêu cầu bị đẩy khuất sang phải trong bảng nhanh trên thanh tiêu đề (PR #965)
+
 ### v2.20.31
 
 **Sửa lỗi**
@@ -339,6 +350,9 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **requests** Sửa lỗi phải cuộn ngang bảng yêu cầu khi cửa sổ hẹp (#950)
 - **files** Sửa lỗi xem trước CSV dồn phần còn lại của tệp vào một ô khi trong ô có dấu ngoặc kép (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **Tính năng mới**
@@ -349,9 +363,6 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **sidebar** Sửa lỗi thẻ gốc của Antigravity hiện ra thoáng qua phía sau thẻ xem trước ở thanh bên (#938)
 - **requests** Sửa lỗi chữ chồng lên nhau trong bảng yêu cầu ở một số ngôn ngữ (#939, PR #940)
 - **files** Sửa lỗi xem trước CSV chia cột sai khi trong ô có xuống dòng (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 

@@ -325,6 +325,17 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 
 ## 更新日誌
 
+### v2.20.32
+
+**新功能**
+- **plugins** 伴生外掛目錄新增 Safari Tabs（Safari 風格的右側分頁列）和 Bot Orca（將對話編組並互相協作），Delete Guard 已支援 Linux (PR #960, PR #964, PR #968)
+
+**問題修復**
+- **updates** 修復單獨把 `~/.gemini/config` 移到其他位置後，無法安裝和更新外掛的問題；已遇到此問題時，這次需要手動安裝新版 (#962, PR #963)
+- **stability** 修復介面偶爾回應較慢時，外掛立即重新載入，可能反覆卡頓的問題 (#966)
+- **updates** 每次更新留下的舊版本備份現在只保留最近兩份，更早的會自動清理 (#966)
+- **requests** 修復標題列快捷面板中，請求事件表格的費用欄被擠到右側看不見的問題 (PR #965)
+
 ### v2.20.31
 
 **問題修復**
@@ -339,6 +350,9 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **requests** 修復視窗較窄時，請求事件表格需要左右捲動才能看全的問題 (#950)
 - **files** 修復預覽 CSV 時，儲存格內有引號會讓後面的內容擠進同一格的問題 (PR #944)
 
+<details>
+<summary>v2.20.29 / v2.20.0</summary>
+
 ### v2.20.29
 
 **新功能**
@@ -349,9 +363,6 @@ Start-Process "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe" -Argument
 - **sidebar** 修復滑鼠停在側欄對話上時，懸浮卡片後面短暫露出原版卡片的問題 (#938)
 - **requests** 修復部分語言下，請求事件表格的文字互相重疊的問題 (#939, PR #940)
 - **files** 修復預覽 CSV 時，儲存格內有換行可能導致分欄錯誤的問題 (PR #935)
-
-<details>
-<summary>v2.20.28 / v2.20.0</summary>
 
 ### v2.20.28
 
